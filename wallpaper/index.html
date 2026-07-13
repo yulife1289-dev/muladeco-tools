@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>牆面或天花 壁紙／壁布／特殊材 材料費與工資計算 V18.7</title>
+<style>
+  :root{
+    --cream:#faf6ef; --paper:#fffdf9; --ink:#2e2a24; --muted:#7a7167;
+    --brick:#a8472e; --brick-soft:#c8694e; --line:#e7ddcf; --gold:#b08d4e;
+    --ok:#5a7a52; --warn:#b3743a; --todo:#b85c00; --calc:#3c6e8f; --plus:#c4622d;
+  }
+  /* 工具識別色：壁紙＝磚紅（品牌主色維持；07_dev_docs/20260710_設計Token標準.md §6） */
+  :root{ --tool-deep:#7f3320; --wash:#f6e9e3; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans CJK TC","Noto Sans TC",-apple-system,sans-serif;background:var(--wash);color:var(--ink);line-height:1.6;padding:24px 16px;min-height:100vh}
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-family:"Noto Serif CJK TC","Noto Serif TC",serif;font-size:25px;font-weight:700;letter-spacing:1px;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+  .toolhead{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--brick),var(--tool-deep));color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:16px}
+  .toolbadge{width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(255,255,255,.18);border-radius:14px}
+  .toolhead h1{color:#fff;font-size:26px;margin-bottom:2px}
+  .toolhead h1 small{color:rgba(255,255,255,.75)}
+  .toolhead .sub{color:rgba(255,255,255,.85);margin-bottom:0}
+  .src-banner{background:#eef4f7;border:1px solid var(--calc);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:12.5px;color:#244b5e;line-height:1.6}
+  .src-banner b{color:var(--calc)}
+  .exclude-banner{background:#fbeaea;border:1px solid #c0392b;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px;color:#922;line-height:1.6}
+  .exclude-banner b{color:#c0392b}
+  .warn-banner{background:#fff3e0;border:1px solid var(--todo);border-radius:12px;padding:12px 16px;margin-bottom:22px;font-size:12.5px;color:#8a4500;line-height:1.6}
+  .warn-banner b{color:var(--todo)}
+  /* 可收合聲明：套原配色框，summary 當可點標題，全文點擊展開 */
+  .bnr{padding:0;margin-bottom:12px}
+  .bnr>summary{list-style:none;cursor:pointer;padding:11px 16px;font-weight:700;display:flex;
+               justify-content:space-between;align-items:center;gap:8px}
+  .bnr>summary::-webkit-details-marker{display:none}
+  .bnr>summary::after{content:"⌄";font-size:15px;line-height:1;opacity:.55;transition:transform .15s}
+  .bnr[open]>summary::after{transform:rotate(180deg)}
+  .bnr>summary:hover{filter:brightness(.97)}
+  .bnr .bnr-body{padding:0 16px 12px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .card h2{font-family:"Noto Serif CJK TC",serif;font-size:18px;color:var(--brick);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .layer-no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--brick);color:#fff;font-size:14px;font-weight:700;flex-shrink:0}
+  .card .step-label{font-size:12.5px;line-height:1.7;color:var(--muted);margin-bottom:14px;border-bottom:2px solid var(--line);padding-bottom:9px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:5px}
+  .field .hint{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px;line-height:1.5}
+  .field input,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+  .field select:disabled{background:#f3eee5;color:var(--muted)}
+  .row{display:flex;gap:12px}
+  .row .field{flex:1}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{flex:1;min-width:120px}
+  .opt input{position:absolute;opacity:0;width:0;height:0}
+  .opt label{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600;cursor:pointer;text-align:center;color:var(--muted);background:var(--paper);transition:all .15s}
+  .opt input:checked+label{background:var(--brick-soft);color:#fff;border-color:var(--brick-soft)}
+  .checkrow{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--paper)}
+  .checkrow.paid{border-color:#ecc9b3;background:#fffaf3}
+  .checkrow input[type=checkbox]{margin-top:0;width:auto;flex-shrink:0;transform:scale(1.15)}
+  .checkrow .txt{flex:1}
+  .checkrow .txt .t{font-size:13.5px;font-weight:600}
+  .checkrow .txt .d{font-size:11.5px;color:var(--muted)}
+  .plus-badge{display:inline-flex;align-items:center;gap:3px;background:var(--plus);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap;box-shadow:0 1px 2px rgba(196,98,45,.3)}
+  .plus-badge .p{font-size:14px;line-height:1}
+  .x-badge{background:#9a6a2f}
+  .checkrow .qtybox{width:78px;flex-shrink:0}
+  .checkrow .qtybox input{width:100%;padding:6px 8px;font-size:13px;border:1px solid var(--line);border-radius:7px;text-align:right}
+  .assume{background:#fff7ee;border:1px dashed var(--todo);border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.7;color:#8a4500;margin-top:10px}
+  .assume+.assume{margin-top:8px}
+  .assume b{color:var(--todo)}
+  /* 補貼工資特別規則 對照表 */
+  .rulebox{margin-top:16px;border:1px solid #ecc9b3;border-radius:12px;overflow:hidden;background:#fffaf3}
+  .rulebox-title{background:#f6ecdd;color:var(--brick);font-weight:700;font-size:13.5px;padding:11px 14px;line-height:1.5}
+  .ruletable{width:100%;border-collapse:collapse;font-size:13.5px}
+  .ruletable th,.ruletable td{padding:9px 14px;border-top:1px solid var(--line);text-align:left}
+  .ruletable thead th{background:#faf4ea;color:var(--muted);font-weight:700;font-size:12.5px}
+  .ruletable td:last-child,.ruletable th:last-child{text-align:right;font-weight:700;color:var(--ink)}
+  .ruletable tbody tr:nth-child(even){background:#fdf6ec}
+  .rulebox-note{font-size:11.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line);line-height:1.6}
+  .calcnote{background:#eef4f7;border:1px solid #cfe0e8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#244b5e;margin-top:10px;line-height:1.7}
+  .calcnote b{color:var(--calc)}
+  /* 材料費計算 區塊 */
+  .matbox{border:1px solid #b9d4e0;background:#eef6fa;border-radius:12px;padding:16px;margin-top:16px}
+  .matbox-title{font-weight:700;color:var(--calc);font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .matresult{background:#fff;border:1px solid #cfe0e8;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13px;color:#244b5e;line-height:1.7}
+  .matresult b{color:var(--brick)}
+  .matresult .big{font-size:20px;font-weight:800;font-family:"Noto Serif CJK TC",serif;color:var(--brick)}
+  details{margin-top:8px}
+  summary{cursor:pointer;font-size:12.5px;color:var(--calc);font-weight:600}
+  .param-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .param-grid .field{flex:1;min-width:130px;margin-bottom:0}
+  /* 折疊式卡片（只顯示標題，點選展開） */
+  .collapsecard > summary{list-style:none;cursor:pointer;font-family:"Noto Serif CJK TC",serif;font-size:17px;font-weight:700;color:var(--brick);display:flex;align-items:center;gap:8px;margin-top:0}
+  .collapsecard > summary::-webkit-details-marker{display:none}
+  .collapsecard > summary::marker{content:""}
+  .collapsecard > summary .chev{margin-left:auto;font-size:13px;color:var(--muted);transition:transform .2s}
+  .collapsecard[open] > summary .chev{transform:rotate(180deg)}
+  .collapsecard > summary .hintlbl{font-size:11.5px;font-weight:400;color:var(--muted)}
+  .collapsecard > .step-label{margin-top:14px}
+  /* 工資選配 / 額外費用（勾選並填寫） */
+  .optfee{margin-bottom:18px}
+  .optfee-head{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;margin-bottom:4px}
+  .optfee-head input{width:auto;flex-shrink:0;transform:scale(1.25);accent-color:var(--brick)}
+  .optfee-hint{font-size:12px;color:var(--muted);margin:0 0 8px 30px;line-height:1.5}
+  .optfee>input[type=number]{width:100%;padding:15px 18px;border:1px solid var(--line);border-radius:12px;font-size:18px;font-family:inherit;background:#fff;color:var(--ink)}
+  .optfee>input[type=number]:disabled{background:#f3eee5;color:var(--muted)}
+  .feeSummary{background:#f1ebe1;border-radius:14px;padding:18px 20px;margin-top:6px}
+  .feeSummary .frow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14.5px;color:var(--ink)}
+  .feeSummary .frow .v{font-weight:700}
+  .feeSummary .frow.total{border-top:1px solid #d8ccb8;margin-top:6px;padding-top:14px;font-weight:700;font-size:15.5px}
+  .optfee-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+  /* 大區段標題（材料費用 / 工資） */
+  .megahead{display:flex;align-items:center;gap:10px;margin:26px 0 12px;padding:12px 16px;border-radius:14px;font-family:"Noto Serif CJK TC",serif;font-size:19px;font-weight:700;color:#fff}
+  .megahead.mat{background:linear-gradient(135deg,#3c6e8f,#5b94b5)}
+  .megahead.wage{background:linear-gradient(135deg,#a8472e,#c8694e)}
+  .megahead .mh-no{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);font-size:15px;flex-shrink:0}
+  .megahead .mh-sub{font-size:12px;font-weight:400;opacity:.92;margin-left:auto;text-align:right}
+  /* 材料費 型號式輸入 */
+  .matresult .untax{display:inline-block;background:#fff3e0;color:#8a4500;border:1px solid var(--todo);border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:700;margin-left:6px}
+  .pending{background:#fff7ee;border:1px dashed var(--todo);border-radius:8px;padding:9px 12px;font-size:12px;color:#8a4500;margin-top:4px;line-height:1.6}
+  .combo{position:relative}
+  .combo>input{padding-right:34px}
+  .combo-arrow{position:absolute;right:12px;top:22px;transform:translateY(-50%);color:var(--muted);cursor:pointer;font-size:12px;user-select:none}
+  .combo-panel{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:300px;overflow-y:auto;display:none}
+  .combo-panel.open{display:block}
+  .combo-item{padding:9px 13px;font-size:13.5px;cursor:pointer;border-bottom:1px solid #f2ece1;display:flex;gap:8px;align-items:baseline}
+  .combo-item:last-child{border-bottom:0}
+  .combo-item:hover{background:#eef4f7}
+  .combo-item .ci-brand{font-size:11px;color:#fff;background:var(--brick-soft);border-radius:10px;padding:1px 8px;flex-shrink:0}
+  .combo-item .ci-code{font-weight:700;color:var(--ink)}
+  .combo-item .ci-meta{font-size:11.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
+  .combo-empty{padding:11px 13px;font-size:12.5px;color:var(--muted)}
+  .combo-group{position:sticky;top:0;background:#f6ecdd;color:var(--brick);font-weight:700;font-size:12px;padding:6px 13px;border-bottom:1px solid var(--line);z-index:1}
+  .combo-group.cg-京上{background:#e7eef2;color:#3c6e8f}
+  .combo-group.cg-諾奇{background:#f6e3dd;color:#a8472e}
+  .combo-group.cg-法帛{background:#f3ecda;color:#8a6d2e}
+  .combo-group.cg-Glamora{background:#efe8f5;color:#7d5ba6}
+  .combo-group.cg-hs{background:#e9efe6;color:#4f6b48}
+  .brand-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-bottom:10px}
+  .brand-btn{border:1px solid var(--line);border-radius:10px;min-height:48px;padding:7px 10px;font-size:13px;font-weight:700;cursor:pointer;background:var(--paper);color:var(--muted);font-family:inherit;transition:all .12s}
+  .brand-btn.active{color:#fff}
+  .brand-btn .bdot{font-size:10px;font-weight:400;opacity:.65;margin-left:4px}
+  .brand-btn:hover{border-color:var(--muted)}
+  .brand-btn.active[data-b="京上"]{background:#3c6e8f;border-color:#3c6e8f;color:#fff;box-shadow:0 2px 6px rgba(60,110,143,.3)}
+  .brand-btn.active[data-b="諾奇"]{background:#a8472e;border-color:#a8472e;color:#fff;box-shadow:0 2px 6px rgba(168,71,46,.3)}
+  .brand-btn.active[data-b="法帛"]{background:#b08d4e;border-color:#b08d4e;color:#fff;box-shadow:0 2px 6px rgba(176,141,78,.3)}
+  .brand-btn.active[data-b="Glamora"]{background:#7d5ba6;border-color:#7d5ba6;color:#fff;box-shadow:0 2px 6px rgba(125,91,166,.3)}
+  .brand-btn.active[data-b="Holland & Sherry"]{background:#5a7a52;border-color:#5a7a52;color:#fff;box-shadow:0 2px 6px rgba(90,122,82,.3)}
+  .brand-btn.active[data-b="自行輸入"]{background:#6b625a;border-color:#6b625a;color:#fff;box-shadow:0 2px 6px rgba(107,98,90,.3)}
+  .combo-group .cg-n{font-weight:400;color:var(--muted);margin-left:6px}
+  .pending b{color:var(--todo)}
+  .result{background:linear-gradient(135deg,#fbf3e8,#f7ead7);border:1px solid var(--gold);border-radius:16px;padding:22px;margin-top:6px}
+  .result h2{color:var(--brick);font-family:"Noto Serif CJK TC",serif;font-size:18px;margin-bottom:14px}
+  .rline{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #d8c4a0;font-size:14.5px}
+  .rline .lbl{color:var(--ink)}
+  .rline .val{font-weight:700}
+  .rline.sub{font-size:12px;padding:4px 0 4px 18px}
+  .rline.sub .lbl{color:var(--muted);font-weight:400}
+  .rline.sub .val{font-weight:400}
+  .rsection{font-size:13px;font-weight:800;color:var(--brick);margin:14px 0 3px;letter-spacing:.5px}
+  .grand{background:var(--brick);color:#fff;border-radius:12px;padding:14px 18px;margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+  .grand .lbl{font-size:15px;font-weight:600}
+  .grand .val{font-size:26px;font-weight:800;font-family:"Noto Serif CJK TC",serif}
+  @media(max-width:560px){.row{flex-direction:column;gap:0}.opt{min-width:46%}}
+
+  /* ===== V4.4 細節優化（20260710_UI分色改版_落地變更清單 §7）===== */
+  :root{ --ring:#b08d4e; }
+  .pickstep{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--brick);margin:4px 0 6px}
+  .bnr-list{margin:6px 0 0 18px;padding:0;line-height:1.8}
+  .bnr-list li{margin-bottom:2px}
+  .deduct-lock{display:none;font-size:12px;color:#8a4500;font-weight:700;margin-top:3px}
+  body:has(#matpat_pattern:checked) .deduct-field{opacity:.45}
+  body:has(#matpat_pattern:checked) .deduct-field input{pointer-events:none;background:#f3efe8}
+  body:has(#matpat_pattern:checked) .deduct-lock{display:block}
+  input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .opt input:focus-visible+label{outline:2px solid var(--ring);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolhead">
+    <div class="toolbadge">🎨</div>
+    <div>
+      <h1>牆面或天花 壁紙／壁布／特殊材　材料費與工資計算 <small style="font-size:13px">V18.7 · 藝術漆樣式碼可打實際型號對系列</small></h1>
+      <p class="sub">分兩段：<br>① 材料費用計算（型號帶入單位與單價）<br>② 工資計算（貼法 → 基本價 → 基礎處理 → 特殊工法 → 特殊空間 → 額外費用）</p>
+    </div>
+  </div>
+
+  <details class="src-banner bnr">
+    <summary>💴 價格來源與計價方式</summary>
+    <div class="bnr-body"><b>品牌價格資料最後更新：<span id="priceDate">—</span></b></div>
+  </details>
+  <details class="exclude-banner bnr">
+    <summary>🧾 材料費怎麼算・已接品牌・詢價規則</summary>
+    <div class="bnr-body"><b>材料費＝牆面用量 × 單價（＋損料加給），所有費用未稅。</b>
+      <ul class="bnr-list">
+        <li>用量一律「無條件進位」（只進不退，不會因四捨五入少算布）。</li>
+        <li>耗損不自動加倍數，請於「損料加給」依現場手動加。</li>
+        <li>先選品牌 → 選型號，<b>自動帶入幅寬／單位／定價</b>。</li>
+        <li>已接 <b>京上＋諾奇＋法帛＋Glamora＋H&amp;S＋Brentano＋DWC＋MAYA</b>；另有 <b>✍️自行輸入</b>可手動填價。</li>
+        <li>法帛帛畫含 <b>MOQ 4</b>；定高用料／H&amp;S 對花可切換算法；斑斕捲數與 GlamOrigin／金屬條維持<b>詢價</b>。</li>
+      </ul>
+    </div>
+  </details>
+  <details class="warn-banner bnr">
+    <summary>⚠️ 材料用量為「業界標準假設」</summary>
+    <div class="bnr-body">（依 2026-06-27 壁紙語意速查表）
+      <ul class="bnr-list">
+        <li>工資數字 100% 照 Excel＋上課討論。</li>
+        <li>換算參數（每支長、花距、1坪/1才）標 <b>【假設待確認】</b>，可在「進階參數」調整。</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- ================= ① 材料費用計算 ================= -->
+  <div class="megahead mat">材料費用計算<span class="mh-sub">未稅 · 型號帶品牌／單位／定價（京上/諾奇/法帛/Glamora/H&S/Brentano/DWC/MAYA＋自行輸入）</span></div>
+
+  <div class="card">
+    <h2>牆面尺寸 · 型號 · 損料</h2>
+    <div class="step-label">流程：對花/素面 → 牆面長寬 → 型號（帶出單位與單價）→ 損料加給（手動）→ 材料費用（未稅；用量無條件進位，不滿1單位算1單位）</div>
+
+    <div class="field">
+      <label>對花 / 素面 <span class="hint">對花有重複損耗、通常不可扣窗；素面可扣窗</span></label>
+      <div class="opts">
+        <div class="opt"><input type="radio" name="matpat" id="matpat_plain" value="plain" checked onchange="recalc()"><label for="matpat_plain">素面（可扣窗）</label></div>
+        <div class="opt"><input type="radio" name="matpat" id="matpat_pattern" value="pattern" onchange="recalc()"><label for="matpat_pattern">對花（不扣窗）</label></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field"><label>牆面／天花 寬 <span class="hint">cm</span></label><input type="number" id="wallW" value="420" min="0" oninput="recalc()"></div>
+      <div class="field"><label>牆面／天花 高 <span class="hint">cm，淨高</span></label><input type="number" id="wallH" value="270" min="0" oninput="recalc()"></div>
+      <div class="field deduct-field"><label>扣除門窗 <span class="hint">m²，素面才可扣，對花填0</span></label><input type="number" id="deduct" value="0" min="0" step="0.1" oninput="recalc()"><span class="deduct-lock">🔒 對花不可扣窗（此欄已停用）</span></div>
+    </div>
+
+    <div class="field">
+      <label>材料型號 <span class="hint">先選品牌 → 下方選型號（有建庫的自動帶單位/單價；未建庫的品牌點了直接手動填價）</span></label>
+      <div class="pickstep">① 先選品牌</div>
+      <div class="brand-btns" id="brandBtns"></div>
+      <div class="pickstep">② 再選型號</div>
+      <div class="field" style="margin-bottom:0">
+        <div class="combo" id="modelCombo">
+          <input type="text" id="matModel" placeholder="點此展開，或打字搜尋型號…" oninput="onModelInput()" onfocus="openModelDropdown()" autocomplete="off">
+          <span class="combo-arrow" onmousedown="event.preventDefault();toggleModelDropdown()">▼</span>
+          <div class="combo-panel" id="modelPanel"></div>
+        </div>
+      </div>
+      <div class="pending" id="modelInfo"><b>先選品牌（左）→ 選型號</b>：自動帶入幅寬／單位／定價；或用「✍️自行輸入」手動填價。</div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>計價單位 <span class="hint">型號帶入；暫手動</span></label>
+        <select id="matUnit" onchange="recalc()">
+          <option value="roll">卷</option>
+          <option value="roll_yard">捲（每捲N碼，如 H&amp;S /Roll(8Y)）</option>
+          <option value="strip">支</option>
+          <option value="ping">坪（面積）</option>
+          <option value="chi">才（30×30，面積）</option>
+          <option value="m2">平方米 m²（面積）</option>
+          <option value="yard">碼（Y，長度，1碼=91.44cm）</option>
+          <option value="chi_len">尺（長度，1尺=30cm）</option>
+          <option value="cm_len">公分（長度）</option>
+          <option value="piece">片（特殊材固定片）</option>
+          <option value="tile">片 Tile（1ft×2ft 等固定片）</option>
+          <option value="reel">Reel（金屬條，每Reel 10M）</option>
+        </select>
+      </div>
+      <div class="field"><label>材料單價 <span class="hint">元／單位（型號帶入；暫手動）</span></label><input type="number" id="matPrice" value="0" min="0" step="10" oninput="recalc()"></div>
+      <div class="field"><label>最低採購量 MOQ <span class="hint">不足此量→以此量叫貨計價；型號帶入，可改，0=不限</span></label><input type="number" id="matMoq" value="0" min="0" step="1" oninput="recalc()"></div>
+    </div>
+
+    <div class="row">
+      <div class="field" id="matFwBox"><label>材料幅寬 <span class="hint">cm，卷／支／長度單位用</span></label><input type="number" id="matFw" value="106" min="0" oninput="recalc()"></div>
+      <div class="field" id="matRollBox"><label>每卷／每支長度 <span class="hint">cm，卷/支用</span></label><input type="number" id="matRollLen" value="1000" min="0" oninput="recalc()"></div>
+      <div class="field" id="matRollYardBox" style="display:none"><label>每捲碼數 <span class="hint">碼，/Roll(N Y) 用</span></label><input type="number" id="matRollYard" value="8" min="0" oninput="recalc()"></div>
+      <div class="field">
+        <label>損料加給 <span class="hint">現場耗損，手動加（單位同上，預設 0＝不加）</span></label>
+        <input type="number" id="matLoss" value="0" min="0" step="0.5" oninput="recalc()">
+      </div>
+      <div class="field" id="matManualQtyBox" style="display:none">
+        <label>手動數量 <span class="hint">詢價品項：直接填幾卷／幾Reel／幾㎡</span></label>
+        <input type="number" id="matManualQty" value="0" min="0" step="1" oninput="recalc()">
+      </div>
+    </div>
+
+    <div class="row" id="matPieceBox" style="display:none">
+      <div class="field"><label>每片寬 <span class="hint">cm，特殊材</span></label><input type="number" id="pieceW" value="30.5" min="0" step="0.1" oninput="recalc()"></div>
+      <div class="field"><label>每片高 <span class="hint">cm，特殊材</span></label><input type="number" id="pieceH" value="30.5" min="0" step="0.1" oninput="recalc()"></div>
+      <div class="field"><label>備品 <span class="hint">片</span></label><input type="number" id="spare" value="2" min="0" oninput="recalc()"></div>
+    </div>
+
+    <div class="row">
+      <div class="field" id="matWideModeBox" style="display:none">
+        <label>定高用料算法 <span class="hint">法帛定高料（如 F-WF）</span></label>
+        <select id="matWideMode" onchange="recalc()">
+          <option value="b" selected>牆寬 × 定高整數倍（符合價目表範例）</option>
+          <option value="bplus">(牆寬＋損耗) × 定高整數倍</option>
+          <option value="area">直接用牆面積</option>
+        </select>
+      </div>
+      <div class="field" id="matRepeatModeBox" style="display:none">
+        <label>對花損耗算法 <span class="hint">有 REPEAT 拼花的料（如 H&amp;S）</span></label>
+        <select id="matRepeatMode" onchange="recalc()">
+          <option value="Vround" selected>按直向 V 循環進位</option>
+          <option value="fixedV">固定加一個 V 循環</option>
+          <option value="manual">人工估（詢價）</option>
+        </select>
+      </div>
+    </div>
+    <div class="matresult" id="matCostNote">填入材料單價後，這裡顯示材料用量與材料費用<span class="untax">未稅</span>。</div>
+    <div class="pending" style="margin-top:8px">📦 <b>不足基本量提醒</b>：歐美品牌（尤其布料／進口壁紙）常有最低採購量，數量太少廠商可能加收<b>運費或裁剪／檢查費</b>（可能高達七八千）。系統不自動計，<b>不足基本量時請手動追加</b>。</div>
+    <label class="checkrow paid" id="matSwapBox" style="display:none;margin-top:8px">
+      <input type="checkbox" id="matSwap" onchange="recalc()">
+      <span class="txt"><div class="t">換材料（Glamora）</div><div class="d">改用非原設定材料印刷，每款 +$12,000</div></span>
+      <span class="plus-badge"><span class="p">＋</span>12000</span>
+    </label>
+    <div class="pending" id="glamoraNote" style="display:none;margin-top:8px">🎨 <b>Glamora 條件</b>：價格<b>含運費</b>、適用 2025；<b>矮牆「無法省料」</b>——單幅需印完整高度、只印小範圍需 2 幅，算料請注意；GlamOrigin 按卷、金屬條按 Reel 請用「手動數量」填。</div>
+
+    <div class="optfee" style="margin-top:16px;border-top:1px dashed var(--line);padding-top:14px">
+      <label class="optfee-head"><input type="checkbox" id="optDisc" onchange="toggleDisc();recalc()">💰 折扣檻（<b>只折材料單價</b>，不折工資／配件 · 自填）</label>
+      <div class="optfee-hint">材料小計達門檻才折。三種類型擇一，數字自填。</div>
+      <div class="field"><label>折扣類型</label>
+        <select id="discType" onchange="recalc()" disabled>
+          <option value="manual">純手動折扣（直接折）</option>
+          <option value="amount">滿額門檻（材料小計滿 $X 才折）</option>
+          <option value="tier">階梯式（多段門檻）</option>
+        </select>
+      </div>
+      <div id="discSingle">
+        <div class="row">
+          <div class="field" id="discThrBox"><label id="discThrLbl">門檻：材料小計滿 <span class="hint">元</span></label><input type="number" id="discThr" value="0" min="0" oninput="recalc()" disabled></div>
+          <div class="field"><label>折扣方式</label><select id="discMode" onchange="recalc()" disabled><option value="amt">折抵金額（折 N 元）</option><option value="rate">折扣率（打 N 折）</option></select></div>
+          <div class="field"><label>數值 <span class="hint" id="discValHint">折抵元</span></label><input type="number" id="discVal" value="0" min="0" oninput="recalc()" disabled></div>
+        </div>
+      </div>
+      <div id="discTier" style="display:none">
+        <div class="optfee-hint">各段填「門檻金額」與「折扣率(折,9=9折)」，取已達到的最高一階；留空的段忽略。</div>
+        <div class="row"><div class="field"><label>滿 <span class="hint">元</span></label><input type="number" id="tierT1" placeholder="如1000" oninput="recalc()" disabled></div><div class="field"><label>打 <span class="hint">折</span></label><input type="number" id="tierD1" placeholder="9" oninput="recalc()" disabled></div></div>
+        <div class="row"><div class="field"><label>滿 <span class="hint">元</span></label><input type="number" id="tierT2" placeholder="如2000" oninput="recalc()" disabled></div><div class="field"><label>打 <span class="hint">折</span></label><input type="number" id="tierD2" placeholder="8" oninput="recalc()" disabled></div></div>
+        <div class="row"><div class="field"><label>滿 <span class="hint">元</span></label><input type="number" id="tierT3" placeholder="如3000" oninput="recalc()" disabled></div><div class="field"><label>打 <span class="hint">折</span></label><input type="number" id="tierD3" placeholder="7" oninput="recalc()" disabled></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ② 工資計算 ================= -->
+  <div class="megahead wage">工資計算<span class="mh-sub">對外報價 · 與上方牆面尺寸共用</span></div>
+
+  <!-- 1 壁紙施工基本價 -->
+  <div class="card">
+    <h2><span class="layer-no">1</span> 壁紙施工基本價（主工資）</h2>
+    <div class="step-label">選材質類別 → 自動帶單價與計價單位（Excel 第2頁，含基本量條款）。<b>單價可改</b>（區間料先帶下限）。數量自動沿用上方 ① 材料區的牆面尺寸換算，可手動覆蓋。</div>
+    <div class="field">
+      <label>材質類別</label>
+      <select id="baseType" onchange="typeChanged()"></select>
+    </div>
+    <div class="row">
+      <div class="field"><label>計價數量 <span class="hint" id="unitHint">自動帶入，可改</span></label><input type="number" id="qty" value="0" min="0" step="0.5" oninput="markManual();recalc()"></div>
+      <div class="field"><label>單價 <span class="hint" id="priceHint"></span></label><input type="number" id="basePrice" value="0" min="0" step="10" oninput="markPrice();recalc()"></div>
+    </div>
+    <label class="checkrow">
+      <input type="checkbox" id="reauto" onchange="reautoOn()">
+      <span class="txt"><div class="t">↩︎ 數量回到自動計算</div><div class="d">取消手動覆蓋，改用牆面尺寸換算的數量</div></span>
+    </label>
+    <div class="calcnote" id="qtyNote">工資計價用量會顯示在這裡。</div>
+    <div class="assume" id="baseRule">＊基本量條款：w53 少於10支採包辦價（詳見下方但書）。混貼未滿4000 換算補貼。工資小計未滿 $4,000 自動以 $4,000 帶入（原始工資顯示於明細小字）。</div>
+
+    <div class="rulebox">
+      <div class="rulebox-title">📌 但書 — 補貼工資特別規則：若只有 W53 幅寬的壁紙，少於 10 支採包辦價計算</div>
+      <table class="ruletable">
+        <thead><tr><th>單位</th><th>包辦價格（元）</th></tr></thead>
+        <tbody>
+          <tr><td>1~2 支</td><td>NT$2,800</td></tr>
+          <tr><td>3~4 支</td><td>NT$3,500</td></tr>
+          <tr><td>5~6 支</td><td>NT$4,200</td></tr>
+          <tr><td>7~8 支</td><td>NT$4,900</td></tr>
+          <tr><td>9~10 支</td><td>NT$5,600</td></tr>
+          <tr><td>10 支以上</td><td>恢復正常計價 560元/支</td></tr>
+        </tbody>
+      </table>
+      <div class="rulebox-note">＊系統已自動套用此包辦價（w53 少於10支時取代主工資）；混貼總工資未滿 4,000 時，另以（實際工資÷400）換算 w53 支數對照補貼。</div>
+    </div>
+  </div>
+
+  <!-- 2 牆面基礎處理（折疊：只顯示標題，點選展開） -->
+  <details class="card collapsecard">
+    <summary><span class="layer-no">2</span> 牆面基礎處理 <span class="hintlbl">點選展開</span><span class="chev">▾</span></summary>
+    <div class="step-label">前置工，皆按坪（Excel 第1頁）。有勾＝會加錢 <span class="plus-badge"><span class="p">＋</span></span></div>
+    <div id="prepList"></div>
+  </details>
+
+  <!-- 3 特殊工法加價（折疊：只顯示標題，點選展開） -->
+  <details class="card collapsecard">
+    <summary><span class="layer-no">3</span> 特殊工法加價 <span class="hintlbl">點選展開</span><span class="chev">▾</span></summary>
+    <div class="step-label">坪類×坪數、尺類請填尺數（Excel 第4頁）。每項都加錢 <span class="plus-badge"><span class="p">＋</span></span></div>
+    <div id="addonList"></div>
+  </details>
+
+  <!-- 5 特殊空間與裱板加價（折疊：只顯示標題，點選展開） -->
+  <details class="card collapsecard">
+    <summary><span class="layer-no">4</span> 特殊空間與裱板加價 <span class="hintlbl">點選展開</span><span class="chev">▾</span></summary>
+    <div class="step-label">多格櫃底 / 天花板 / 挑高 / 裱板（Excel 第5頁）</div>
+
+    <label class="checkrow paid">
+      <input type="checkbox" id="cabinet" onchange="recalc()">
+      <span class="txt"><div class="t">多格櫃底</div><div class="d">櫃內多格施工，主工資再 ×1.5（由特殊工法移至此）</div></span>
+      <span class="plus-badge x-badge"><span class="p">×</span>1.5</span>
+    </label>
+
+    <div class="field" style="margin-top:10px">
+      <label>天花板施工（依寬幅）<span class="plus-badge"><span class="p">＋</span>/坪</span></label>
+      <select id="ceiling" onchange="recalc()">
+        <option value="0">不施工天花板</option>
+      </select>
+    </div>
+    <label class="checkrow paid">
+      <input type="checkbox" id="ceilOverlap" onchange="recalc()">
+      <span class="txt"><div class="t">天花板有疊切需求</div><div class="d">每坪再 +50</div></span>
+      <span class="plus-badge"><span class="p">＋</span>50/坪</span>
+    </label>
+
+    <div class="field" style="margin-top:10px">
+      <label>挑高空間（超過300cm）<span class="plus-badge"><span class="p">＋</span>/坪</span></label>
+      <select id="high" onchange="recalc()">
+        <option value="0">無挑高</option>
+      </select>
+    </div>
+
+    <div class="step-label" style="border:0;margin:14px 0 8px">裱板（按才，與牆面工資分開）</div>
+    <div class="row">
+      <div class="field"><label>裱板才數 <span class="hint">不滿3才以3才計、不滿5才以5才計</span></label><input type="number" id="boardChi" value="0" min="0" oninput="recalc()"></div>
+    </div>
+    <div id="boardAddons"></div>
+    <label class="checkrow paid">
+      <input type="checkbox" id="boardPos" onchange="recalc()">
+      <span class="txt"><div class="t">加定位費</div><div class="d">定位費＝裱板總工資 ×2（Excel：總才數×2）</div></span>
+      <span class="plus-badge x-badge"><span class="p">×</span>2</span>
+    </label>
+  </details>
+
+  <!-- 工資選配 / 額外費用（折疊：只顯示標題，點選展開） -->
+  <details class="card collapsecard">
+    <summary><span class="layer-no" style="background:var(--plus)">5</span> 工資選配 / 額外費用 <span class="hintlbl">點選展開</span><span class="chev">▾</span></summary>
+    <div class="step-label">勾選才計入。情境倍率（樓梯/夜間）改為人工估列，依案場實況填入「加收金額」。</div>
+
+    <div class="optfee">
+      <label class="optfee-head"><input type="checkbox" id="optStair" onchange="toggleFee();recalc()">選配：樓梯空間（高危險工程）</label>
+      <div class="optfee-hint">需鷹架／長短腳梯，該範圍總工資 ×2。請填入「加收金額」（＝該範圍工資的加倍金額）。</div>
+      <input type="number" id="stairFee" value="0" min="0" oninput="recalc()" disabled>
+    </div>
+
+    <div class="optfee">
+      <label class="optfee-head"><input type="checkbox" id="optNight" onchange="toggleFee();recalc()">選配：夜間工程</label>
+      <div class="optfee-hint">跨夜或夜間施工，總工資 ×2。請填入「加收金額」（＝總工資的加倍金額）。</div>
+      <input type="number" id="nightFee" value="0" min="0" oninput="recalc()" disabled>
+    </div>
+
+    <div class="optfee">
+      <label class="optfee-head"><input type="checkbox" id="optPark" onchange="toggleFee();recalc()">選配：停車費</label>
+      <div class="optfee-hint">案場停車／計時停車等實支費用，依實況填寫。</div>
+      <input type="number" id="parkFee" value="0" min="0" oninput="recalc()" disabled>
+    </div>
+
+    <div class="optfee">
+      <label class="optfee-head"><input type="checkbox" id="optTravel" onchange="toggleFee();recalc()">選配：長距離交通費</label>
+      <div class="optfee-hint">遠距離案場的來回交通／油資／過路費等，依實況填寫。</div>
+      <input type="number" id="travelFee" value="0" min="0" oninput="recalc()" disabled>
+    </div>
+
+    <div class="feeSummary">
+      <div class="frow"><span>樓梯空間（高危險）</span><span class="v" id="sumStair">$0</span></div>
+      <div class="frow"><span>夜間工程</span><span class="v" id="sumNight">$0</span></div>
+      <div class="frow"><span>停車費</span><span class="v" id="sumPark">$0</span></div>
+      <div class="frow"><span>長距離交通費</span><span class="v" id="sumTravel">$0</span></div>
+      <div class="frow total"><span>額外費用合計</span><span class="v" id="sumExtra">$0</span></div>
+    </div>
+
+    <div class="optfee-note">※ 人工估列，依案場實況填寫。最後把「材料費 / 工資 / 額外費用」一起填入公司 Excel 總表。</div>
+  </details>
+
+  <!-- 結果 -->
+  <div class="result">
+    <h2>📐 工資明細</h2>
+    <div id="breakdown"></div>
+    <div class="grand"><span class="lbl">總計（材料費＋工資＋額外費用）</span><span class="val" id="grandTotal">$0</span></div>
+    <div class="assume" style="margin-top:12px" id="ruleNote"></div>
+  </div>
+</div>
+
+<script src="wallpaper_meta.js"></script>
+<!-- 價格簿（pricebook）：品牌價格資料，公開（ADR-0003）。更新日期見 WPDB_PRICES_DATE。 -->
+<script src="pricebook.js"></script>
+<script>
+/* ============================================================
+   壁紙材料費與工資計算 — V12（重構版，行為與 V11 完全一致，已用黃金數字逐案例驗證）
+   架構：計算層（純函式 buildResult，不碰 DOM，回傳結果 view-model）
+        ＋ DOM 層（readState 讀輸入 / syncVisibility 切顯示 / render 寫畫面）
+   單位換算、折扣三型改為「策略查表」；明細列為結構化物件。
+   工資/材料數字來源：20260628 Excel（5分頁）＋型號資料庫 wallpaper_meta.js（型號/幅寬/單位）＋ pricebook.js（品牌價格）。
+   ============================================================ */
+const BASE_TYPES=[
+  {id:'w53',name:'w53（紙/膠/不織布）',unit:'支',price:560},{id:'w70',name:'w70（紙/膠/不織布）',unit:'支',price:840},
+  {id:'w90_120',name:'w90~w120（紙/膠/不織布）',unit:'坪',price:420},{id:'w120_150',name:'w120~w150（紙/膠/不織布）',unit:'坪',price:560},
+  {id:'glue_uneven',name:'任何寬幅·膠面壁布（背部不平整）',unit:'坪',price:1400},{id:'hard',name:'任何寬幅·厚硬類（基本施工價）',unit:'坪',price:560},
+  {id:'natural',name:'任何寬幅·各式天然材質／金箔',unit:'坪',price:700},{id:'luxury',name:'任何寬幅·特殊奢華（珠珠/不規則顆粒）',unit:'坪',price:2100},
+  {id:'seamless',name:'任何寬幅·無接縫',unit:'坪',price:980},{id:'td3d',name:'任何寬幅·3D立體/超硬類',unit:'坪',price:1200,priceMax:1600},
+  {id:'woodmetal',name:'實木皮／軟木塞／其他金屬類',unit:'坪',price:2000},{id:'superhard',name:'超硬樹皮／超硬竹簾',unit:'坪',price:2100},
+  {id:'shell',name:'貝殼',unit:'才',price:140},{id:'alum',name:'鋁片',unit:'坪',price:1500,priceMax:2200},
+  {id:'print',name:'壁畫套圖／大圖輸出（印刷）',unit:'坪',price:1500,priceMax:2100},{id:'handdraw',name:'手繪刺繡壁布',unit:'坪',price:2150},
+  {id:'led',name:'LED 壁紙／布（工資）',unit:'坪',price:2000},
+];
+const WALL_PREP=[
+  {id:'paper',name:'貼底紙（基本）',price:490},{id:'tear_full',name:'撕壁紙·表層完整撕下、底層留牆',price:140},
+  {id:'tear_part',name:'撕壁紙·表層不完整（需撕底層）',price:[210,350]},{id:'tear_oxid',name:'撕壁紙·表層已氧化、需刮刀刮除',price:[420,560]},
+  {id:'wash_nw',name:'洗牆·不織布底（另加撕壁紙）',price:700},{id:'wash_pp',name:'洗牆·紙底（另加撕壁紙）',price:700},
+  {id:'putty_n1',name:'批土·新牆 批AB膠＋批土2次＋打磨',price:[700,840]},{id:'putty_n2',name:'批土·新牆 批AB膠＋透批＋打磨',price:980},
+  {id:'putty_n3',name:'批土·新牆 已批AB膠，只批土/透批',price:[420,700]},{id:'putty_old',name:'批土·舊牆 批土或透批打磨（視面積）',price:140},
+];
+const ADDONS=[
+  {id:'dry',name:'乾貼需求',unit:'坪',add:140},{id:'ov_ge90',name:'疊切(護底) w90以上',unit:'坪',add:70},{id:'ov_lt90',name:'疊切(護底) w90以下',unit:'坪',add:140},
+  {id:'pp_ge90',name:'貼置紙條 w90以上',unit:'坪',add:70},{id:'pp_lt90',name:'貼置紙條 w90以下',unit:'坪',add:140},
+  {id:'corner',name:'陽角補強（強力膠）',unit:'尺',add:28},{id:'shell_hole',name:'貝殼開孔',unit:'尺',add:70},
+  {id:'alum_edge',name:'鋁材',unit:'尺',add:95},{id:'hardcorner',name:'材質過硬遇陽角(隱藏門)',unit:'尺',add:30},
+];
+const BOARD_BASE=65;
+const BOARD_ADDONS=[{id:'b_pat',name:'對花加價',add:14},{id:'b_mat',name:'壁紙材質（厚硬/天鵝絨）',add:14},{id:'b_door',name:'櫃門加工',add:14},{id:'b_hw',name:'拆裝五金',add:14},{id:'b_foil',name:'金箔／銀箔',add:50}];
+const CEILING=[{id:'c1',name:'w53',add:140},{id:'c2',name:'w60~w80',add:140},{id:'c3',name:'w80~w100',add:210},{id:'c4',name:'w100~w120',add:280},{id:'c5',name:'w120~w140',add:350}];
+const HIGH=[{id:'h1',name:'高度 300~350cm',add:70},{id:'h2',name:'高度 350~400cm',add:140},{id:'h3',name:'高度 400~450cm',add:210},{id:'h4',name:'高度 450~500cm',add:280}];
+const W53_PACKAGE=[[2,2800],[4,3500],[6,4200],[8,4900],[10,5600]];
+const MAT_PPING=32400, MAT_PCHI=918, MAT_ROLL=967, MAT_REPEAT=64, MAT_LOSSW=10, MAT_LOSSH=10;
+const W53_NORMAL=560, MIX_DIVISOR=400, MIX_FLOOR=4000;
+
+/* ---- 共用小工具（DRY）---- */
+const nz    = x => +x || 0;                              // 數字化，空/NaN → 0
+const money = x => '$' + Math.round(x).toLocaleString(); // 四捨五入的金額字串
+const ntd   = x => '$' + x.toLocaleString();             // 不四捨五入（門檻/折抵用）
+const m2s   = a => (a/10000).toFixed(2);                 // cm² → ㎡ 兩位小數
+const ceilTo= (v,step) => Math.ceil(v/step-1e-9)*step;
+const baseOf= id => BASE_TYPES.find(t=>t.id===id) || BASE_TYPES[0];
+
+/* ---- 結構化明細列（取代 stringly-typed ['__sec',...]）---- */
+const section = title            => ({kind:'section', title});
+const line    = (label,value,note='') => ({kind:'line', label, value, note});
+
+/* ---- ① 工資計價用量（依材質單位）---- */
+function calcWageQty(inp){
+  const W=nz(inp.wallW), H=nz(inp.wallH), deductCm2=nz(inp.deduct)*10000;
+  const pat=inp.matpat, base=baseOf(inp.baseType);
+  const stripW = base.id==='w70' ? 70 : 53;
+  const isSeam = base.id==='seamless', isPrint = base.id==='print';
+  const matchExtra = pat==='pattern' ? MAT_REPEAT : 0;
+  const matchTxt   = pat==='pattern' ? `＋對花1花距(${matchExtra}cm)` : '';
+  const canDeduct  = pat==='plain';
+  const effH = (isSeam||isPrint) ? H : (H + MAT_LOSSH + matchExtra);
+  const areaEff =
+      isSeam  ? Math.max(0,(W+MAT_LOSSW)*H - (canDeduct?deductCm2:0))
+    : isPrint ? Math.max(0, W*H            - (canDeduct?deductCm2:0))
+    :           Math.max(0,(W+MAT_LOSSW)*effH - (canDeduct?deductCm2:0));
+
+  let qty, note, unit=base.unit;
+  if(unit==='支'){
+    const strips = W>0 ? Math.ceil((W+MAT_LOSSW)/stripW) : 0;
+    const dropLen = H + MAT_LOSSH + matchExtra;
+    const perRoll = dropLen>0 ? Math.floor(MAT_ROLL/dropLen) : 0;
+    qty = perRoll>0 ? Math.ceil(strips/perRoll) : 0;
+    note = `(牆寬${W}+損${MAT_LOSSW})÷幅寬${stripW}＝${strips}幅；每幅長 ${H}+${MAT_LOSSH}${matchTxt}＝${dropLen}cm，一支(${MAT_ROLL}cm)可裁 ${perRoll} 幅 → <b>${qty} 支</b>`;
+  } else if(unit==='才'){
+    qty = Math.ceil(areaEff/MAT_PCHI);
+    note = `有效面積 ${m2s(areaEff)}m² ÷ 1才(${MAT_PCHI}cm²) → 無條件進位 <b>${qty} 才</b>`;
+  } else {
+    const pingRaw = areaEff/MAT_PPING;
+    qty = isSeam ? (pingRaw<0.5?0.5:(pingRaw<1?1:ceilTo(pingRaw,0.5))) : ceilTo(pingRaw,0.5);
+    const lossTxt = isSeam?`(寬+${MAT_LOSSW})`:(isPrint?'(實際面積)':`(寬+${MAT_LOSSW}、高+${MAT_LOSSH}${matchTxt})`);
+    note = `有效面積${lossTxt} ${m2s(areaEff)}m²（${pingRaw.toFixed(2)}坪）→ 進位 <b>${qty} 坪</b>`;
+  }
+  return {qty, unit, note, areaEff};
+}
+
+/* ---- ② 材料費用（單位換算改策略查表）---- */
+const roleLike = (c,qunit) => {
+  const perRoll = c.dropLen>0 ? Math.floor(c.rollLen/c.dropLen) : 0;
+  return {baseExact: perRoll>0 ? c.strips/perRoll : 0, qunit,
+          detail:`牆寬${c.W}÷幅寬${c.fw}＝${c.strips}幅；每${qunit}(${c.rollLen}cm)可裁 ${perRoll} 幅`};
+};
+const UNIT_CALC = {
+  roll:    c => roleLike(c,'卷'),
+  strip:   c => roleLike(c,'支'),
+  ping:    c => ({baseExact:c.areaEff/MAT_PPING, qunit:'坪',  detail:`有效面積 ${m2s(c.areaEff)}㎡ ÷ 1坪(${MAT_PPING}cm²)`}),
+  chi:     c => ({baseExact:c.areaEff/900,       qunit:'才',  detail:`有效面積 ${m2s(c.areaEff)}㎡ ÷ 才(30×30=900cm²)`}),
+  m2:      c => ({baseExact:c.areaEff/10000,     qunit:'㎡',  detail:`有效面積 ${m2s(c.areaEff)}㎡`}),
+  chi_len: c => ({baseExact:(c.strips*c.dropLen)/30,    qunit:'尺',  detail:`${c.strips}幅 × 每幅${c.dropLen}cm ÷ 30`}),
+  cm_len:  c => ({baseExact:c.strips*c.dropLen,         qunit:'公分',detail:`${c.strips}幅 × 每幅${c.dropLen}cm`}),
+  yard:    c => ({baseExact:(c.strips*c.dropLen)/91.44, qunit:'碼',  detail:`${c.strips}幅 × 每幅${c.dropLen}cm ÷ 91.44`}),
+  roll_yard: c => { const yards=(c.strips*c.dropLen)/91.44; return {baseExact:c.ry>0?yards/c.ry:0, qunit:'捲', detail:`${c.strips}幅×每幅${c.dropLen}cm÷91.44＝${yards.toFixed(1)}碼 ÷每捲${c.ry}碼`}; },
+  tile:    c => { const cols=c.pw>0?Math.ceil(c.W/c.pw):0, rows=c.ph>0?Math.ceil(c.H/c.ph):0; return {baseExact:cols*rows+c.spare, qunit:'片', detail:`寬 ${cols} × 高 ${rows} ＋備品 ${c.spare}`}; },
+  reel:    c => ({baseExact:0, qunit:'Reel', detail:'金屬裝飾條按 Reel（每Reel 10M），用量待確認'}),
+  piece:   c => { const cols=c.pw>0?Math.ceil(c.W/c.pw):0, rows=c.ph>0?Math.ceil(c.H/c.ph):0;
+                  return {baseExact:cols*rows+c.spare, qunit:'片', detail:`寬 ${cols} × 高 ${rows} ＋備品 ${c.spare}`}; },
+};
+function calcMaterialCost(inp){
+  const W=nz(inp.wallW), H=nz(inp.wallH), deductCm2=nz(inp.deduct)*10000;
+  const pat=inp.matpat, unit=inp.matUnit, price=nz(inp.matPrice), loss=nz(inp.matLoss);
+  let lossH = pat==='pattern' ? MAT_REPEAT : 0;
+  if(inp.hasRepeat && inp.repeatVcm>0 && inp.repeatMode!=='manual'){
+    lossH = inp.repeatMode==='fixedV' ? inp.repeatVcm : (Math.ceil(H/inp.repeatVcm)*inp.repeatVcm - H);
+  }
+  const dropLen = H + lossH;
+  const areaEff = pat==='pattern' ? Math.max(0, W*dropLen) : Math.max(0, W*H - deductCm2);
+  const ctx = {W,H,areaEff,dropLen,fw:nz(inp.matFw),rollLen:nz(inp.matRollLen),ry:nz(inp.ry),
+               strips: nz(inp.matFw)>0 ? Math.ceil(W/nz(inp.matFw)) : 0,
+               pw:nz(inp.pieceW),ph:nz(inp.pieceH),spare:nz(inp.spare)};
+  let {baseExact,qunit,detail} = (UNIT_CALC[unit]||(()=>({baseExact:0,qunit:'',detail:''})))(ctx);
+  if(inp.calcWide && inp.dh>0){
+    const usedH = Math.ceil(H/inp.dh)*inp.dh;
+    const a = inp.wideMode==='area' ? Math.max(0,W*H)
+            : (inp.wideMode==='bplus' ? (W+MAT_LOSSW) : W) * usedH;
+    baseExact = a/10000; qunit='㎡';
+    detail = inp.wideMode==='area'
+      ? `定高料·按牆面積 ${m2s(W*H)}㎡`
+      : `定高${inp.dh}cm：牆高${H}→用料高${usedH}cm × ${inp.wideMode==='bplus'?('(牆寬'+W+'+損'+MAT_LOSSW+')'):('牆寬'+W)} ＝ ${m2s(a)}㎡`;
+  }
+  const moq = nz(inp.moq);
+  if(moq>0 && baseExact<moq){ detail += `（未滿MOQ ${moq}${qunit}，以${moq}計）`; baseExact = moq; }
+  const confirmQty0 = !!inp.confirmQty || (inp.hasRepeat && inp.repeatMode==='manual');
+  const manQty = nz(inp.matQtyManual);
+  const useManual = confirmQty0 && manQty>0;              // 詢價品項改用手動填的數量
+  const confirmQty = confirmQty0 && !useManual;           // 沒填手動數量才仍算詢價
+  const needQty  = useManual ? manQty : Math.ceil(baseExact - 1e-9);   // 用量一律無條件進位（只進不退）
+  const finalQty = useManual ? manQty : needQty + loss;                 // ＋手動損料加給（預設 0）
+  let cost = confirmQty ? 0 : finalQty*price;
+  const swapAdd = (inp.matSwap && cost>0) ? 12000 : 0;    // Glamora 換材料 +12,000/款
+  cost += swapAdd;
+  return {needQty, finalQty, qunit, cost, detail, price, unit, loss, confirmQty, useManual, swapAdd, qtyNote:(inp.hasRepeat&&inp.repeatMode==='manual')?'對花損耗改人工估（詢價）':(inp.qtyNote||'')};
+}
+
+/* ---- ③ 折扣檻（三型改策略查表）---- */
+function calcDiscount(cost, inp){
+  if(!inp.optDisc || !(cost>0)) return {final:cost, amt:0, note:''};
+  const mode=inp.discMode, val=nz(inp.discVal);
+  const apply = b => mode==='rate'
+      ? (r=>({f:b*(r/10), a:b-b*(r/10), t:`打 ${r} 折`}))(val>0?val:10)
+      : (a=>({f:b-a, a, t:`折抵 ${ntd(a)}`}))(Math.min(val,b));
+  const STRAT = {
+    manual: () => { const d=apply(cost); return {final:d.f, amt:d.a, note:`手動折扣 → ${d.t}`}; },
+    amount: () => { const thr=nz(inp.discThr);
+        if(cost>=thr){ const d=apply(cost); return {final:d.f, amt:d.a, note:`滿額 ${ntd(thr)} → ${d.t}`}; }
+        return {final:cost, amt:0, note:`未達 ${ntd(thr)}（差 ${money(thr-cost)}），暫不折`}; },
+    tier: () => {
+        const tiers=[[nz(inp.tierT1),nz(inp.tierD1)],[nz(inp.tierT2),nz(inp.tierD2)],[nz(inp.tierT3),nz(inp.tierD3)]]
+                     .filter(t=>t[0]>0&&t[1]>0).sort((x,y)=>x[0]-y[0]);
+        let pick=null; tiers.forEach(t=>{ if(cost>=t[0]) pick=t; });
+        if(pick){ const f=cost*(pick[1]/10); return {final:f, amt:cost-f, note:`階梯：滿 ${ntd(pick[0])} → 打 ${pick[1]} 折`}; }
+        return {final:cost, amt:0, note:tiers.length?`未達最低階梯（滿 ${ntd(tiers[0][0])}）`:'請填階梯門檻與折扣'}; },
+  };
+  return (STRAT[inp.discType]||STRAT.manual)();
+}
+
+/* ---- ④ 工資五層 ---- */
+function calcWage(inp, mat){
+  const base=baseOf(inp.baseType);
+  const qty = inp.qtyManual ? nz(inp.qtyValue) : mat.qty;
+  const unitPrice = inp.priceManual ? nz(inp.basePriceValue) : base.price;
+  let rawBase=unitPrice*qty, pkgLine='';
+  if(base.id==='w53' && qty>0 && qty<10){
+    const pkg=W53_PACKAGE.find(p=>qty<=p[0]);
+    if(pkg){ rawBase=pkg[1]; pkgLine=`基本量條款：w53 ${qty}支(<10) → 包辦價 ${ntd(pkg[1])} 取代 ${unitPrice}×${qty}`; }
+  }
+  const cabinetOn=!!inp.cabinet;
+  let subtotal = cabinetOn ? rawBase*1.5 : rawBase;
+  const pingForAddon = base.unit==='坪' ? qty : ceilTo(mat.areaEff/MAT_PPING,0.5);
+
+  const rows=[ section('① 壁紙施工基本價（主工資）'),
+               line('主工資', money(rawBase), pkgLine||`${base.name}　${unitPrice}/${base.unit} × ${qty}${base.unit}`) ];
+  if(cabinetOn) rows.push(line('　×多格櫃底','×1.5'));
+
+  const prep=[];
+  WALL_PREP.forEach(p=>{ const st=inp.prep&&inp.prep[p.id]; if(st&&st.on){
+    const price=nz(st.price), amt=price*pingForAddon; subtotal+=amt;
+    prep.push(line(`　${p.name}`, money(amt), `${price}/坪 × ${pingForAddon}坪`)); }});
+  if(prep.length){ rows.push(section('② 牆面基礎處理（×'+pingForAddon+'坪）')); rows.push(...prep); }
+
+  const add=[];
+  ADDONS.forEach(a=>{ const st=inp.addon&&inp.addon[a.id]; if(st&&st.on){
+    let amt,desc;
+    if(a.unit==='坪'){ amt=a.add*pingForAddon; desc=`+${a.add}/坪 × ${pingForAddon}坪`; }
+    else { const n=nz(st.qty); amt=a.add*n; desc=`+${a.add}/尺 × ${n}尺`; }
+    subtotal+=amt; add.push(line(`　${a.name}`, money(amt), desc)); }});
+  if(add.length){ rows.push(section('③ 特殊工法加價')); rows.push(...add); }
+
+  const space=[];
+  const ceilV=nz(inp.ceiling);
+  if(ceilV>0){ const per=ceilV+(inp.ceilOverlap?50:0), amt=per*pingForAddon; subtotal+=amt;
+    space.push(line('　天花板'+(inp.ceilOverlap?'（含疊切+50）':''), money(amt), `+${per}/坪 × ${pingForAddon}坪`)); }
+  const highV=nz(inp.high);
+  if(highV>0){ const amt=highV*pingForAddon; subtotal+=amt; space.push(line('　挑高', money(amt), `+${highV}/坪 × ${pingForAddon}坪`)); }
+  const boardChi=nz(inp.boardChi);
+  if(boardChi>0){
+    const billChi = boardChi<3?3:(boardChi<5?5:boardChi);
+    let perChi=BOARD_BASE; const extras=[];
+    BOARD_ADDONS.forEach(b=>{ if(inp.board&&inp.board[b.id]){ perChi+=b.add; extras.push(b.name); }});
+    let boardWage=perChi*billChi; if(inp.boardPos) boardWage*=2; subtotal+=boardWage;
+    space.push(line('　裱板工資', money(boardWage),
+      `${BOARD_BASE}${extras.length?'+'+extras.join('+'):''}＝${perChi}/才 × ${billChi}才${inp.boardPos?' ×2定位':''}`)); }
+  if(space.length){ rows.push(section('④ 特殊空間與裱板')); rows.push(...space); }
+
+  const rawWage=subtotal, wageMin=(rawWage>0 && rawWage<MIX_FLOOR);
+  if(wageMin) subtotal=MIX_FLOOR;
+  rows.push(section('工資小計'), line('工資小計', money(subtotal),
+    wageMin?`原始工資 ${money(rawWage)} 未達 $4,000 低消 → 以 $4,000 帶入`:''));
+  return {rows, subtotal, rawWage, wageMin, qty, unitPrice, pingForAddon};
+}
+
+/* ---- 補貼提示（純字串）---- */
+function calcRuleMsg(inp, base, qty, unitPrice){
+  if(base.id==='w53'){
+    if(qty>0 && qty<10){ const pkg=W53_PACKAGE.find(p=>qty<=p[0]); return `✅ <b>已套用基本量條款</b>：w53 ${qty}支(<10) → 主工資改用包辦價 $${pkg?pkg[1].toLocaleString():''}。牆面處理/加價另計。`; }
+    if(qty>=10) return `📌 w53 已達 10 支以上，恢復正常 ${W53_NORMAL}/支。`;
+    return '';
+  }
+  if(unitPrice*qty>0 && unitPrice*qty<MIX_FLOOR){
+    const eq=Math.ceil((unitPrice*qty)/MIX_DIVISOR); const pkg=W53_PACKAGE.find(p=>eq<=p[0]);
+    return `📌 <b>混貼補貼條款（提示，未自動套）</b>：主工資 $${Math.round(unitPrice*qty).toLocaleString()} 未滿 ${MIX_FLOOR.toLocaleString()} → 換算 w53 ${eq}支（÷${MIX_DIVISOR}），對照包辦價 ${pkg?('$'+pkg[1].toLocaleString()):'（>10支照實）'}，可依此補貼。`;
+  }
+  return '';
+}
+
+/* ---- ⑤ 工資選配 / 額外費用 ---- */
+function calcExtras(inp){
+  const fee=(on,v)=> on ? nz(v) : 0;
+  const stair=fee(inp.optStair,inp.stairFee), night=fee(inp.optNight,inp.nightFee), park=fee(inp.optPark,inp.parkFee), travel=fee(inp.optTravel,inp.travelFee);
+  const extra=stair+night+park+travel, rows=[];
+  if(extra>0){
+    rows.push(section('⑤ 工資選配 / 額外費用（人工估列）'));
+    if(stair>0) rows.push(line('　樓梯空間（高危險·該範圍×2）', ntd(stair)));
+    if(night>0) rows.push(line('　夜間工程（總工資×2）', ntd(night)));
+    if(park>0)  rows.push(line('　停車費', ntd(park)));
+    if(travel>0) rows.push(line('　長距離交通費', ntd(travel)));
+    rows.push(line('額外費用合計', ntd(extra)));
+  }
+  return {rows, extra, stair, night, park, travel};
+}
+
+/* ---- 主流程（純計算，回傳結果物件；不碰 DOM）---- */
+function buildResult(inp){
+  const base = baseOf(inp.baseType);
+  const mat  = calcWageQty(inp);
+  const matc = calcMaterialCost(inp);
+  const disc = calcDiscount(matc.cost, inp);
+  const wage = calcWage(inp, mat);
+  const ext  = calcExtras(inp);
+
+  let rows = [...wage.rows, ...ext.rows];
+  if(matc.cost>0){
+    const head = [ section('材料費用（未稅）'),
+      line(disc.amt>0?'材料費用（原）':'材料費用', money(matc.cost),
+           `${matc.finalQty}${matc.qunit}${matc.loss?'（含損料 +'+matc.loss+'）':''} × $${matc.price.toLocaleString()}/${matc.qunit}${matc.swapAdd?'　＋換材料 $'+matc.swapAdd.toLocaleString():''}`) ];
+    if(disc.amt>0){
+      head.push(line('　折扣檻', '-'+money(disc.amt), disc.note));
+      head.push(line('材料費用（折後）', money(disc.final)));
+    }
+    rows = [...head, ...rows];
+  }
+  const wageTotal = wage.subtotal + ext.extra;
+  const total = disc.final + wageTotal;
+  const ruleMsg = calcRuleMsg(inp, base, wage.qty, wage.unitPrice);
+  const wageWarn = wage.wageMin
+    ? `<span style="color:#c0392b;font-weight:800">ℹ️ 最低施工工資已套用</span>：原始工資 $${Math.round(wage.rawWage).toLocaleString()} 未達 $${MIX_FLOOR.toLocaleString()}（師傅一天出車低消）→ 工資<b>已自動以 $${MIX_FLOOR.toLocaleString()} 帶入</b>。若同案另有其他牆合計施工已達低消，請於公司 Excel 總表人工調整。`
+    : '';
+  return {
+    rows, grandTotal:money(total),
+    mat, matc, disc, base, qty:wage.qty, unitPrice:wage.unitPrice, extras:ext, ruleMsg, wageWarn,
+    subtotal:wage.subtotal, rawWage:wage.rawWage, wageMin:wage.wageMin, matCost:matc.cost, matCostFinal:disc.final, discAmt:disc.amt,
+    extra:ext.extra, pingForAddon:wage.pingForAddon,
+  };
+}
+/* ============ DOM 層（讀狀態 / 同步顯示 / 渲染），與上面的純計算層解耦 ============ */
+function el(id){ return document.getElementById(id); }
+
+function initUI(){
+  const bt=el('baseType');
+  BASE_TYPES.forEach(t=>{const o=document.createElement('option');o.value=t.id;const pr=t.priceMax?`${t.price}~${t.priceMax}`:t.price;o.textContent=`${t.name}（${pr}/${t.unit}）`;bt.appendChild(o)});
+  el('prepList').innerHTML = WALL_PREP.map(p=>{
+    const isR=Array.isArray(p.price); const def=isR?p.price[0]:p.price;
+    const hint=isR?`區間 ${p.price[0]}~${p.price[1]}/坪，可改`:`${p.price}/坪`;
+    return `<label class="checkrow paid">
+      <input type="checkbox" data-prep="${p.id}" onchange="recalc()">
+      <span class="txt"><div class="t">${p.name}</div><div class="d">${hint}</div></span>
+      <span class="plus-badge"><span class="p">＋</span></span>
+      <span class="qtybox"><input type="number" data-prepprice="${p.id}" value="${def}" min="0" oninput="recalc()"></span>
+    </label>`;
+  }).join('');
+  el('addonList').innerHTML = ADDONS.map(a=>{
+    const perChi = a.unit==='尺';
+    return `<label class="checkrow paid">
+      <input type="checkbox" data-addon="${a.id}" onchange="recalc()">
+      <span class="txt"><div class="t">${a.name}</div><div class="d">+${a.add}/${a.unit}${perChi?'（填尺數）':'（×坪數）'}</div></span>
+      <span class="plus-badge"><span class="p">＋</span>${a.add}/${a.unit}</span>
+      ${perChi?`<span class="qtybox"><input type="number" data-addonqty="${a.id}" value="0" min="0" placeholder="尺" oninput="recalc()"></span>`:''}
+    </label>`;
+  }).join('');
+  CEILING.forEach(c=>{const o=document.createElement('option');o.value=c.add;o.textContent=`${c.name}（+${c.add}/坪）`;el('ceiling').appendChild(o)});
+  HIGH.forEach(h=>{const o=document.createElement('option');o.value=h.add;o.textContent=`${h.name}（+${h.add}/坪）`;el('high').appendChild(o)});
+  el('boardAddons').innerHTML = BOARD_ADDONS.map(b=>`<label class="checkrow paid">
+    <input type="checkbox" data-board="${b.id}" onchange="recalc()">
+    <span class="txt"><div class="t">${b.name}</div></span><span class="plus-badge"><span class="p">＋</span>${b.add}/才</span></label>`).join('');
+}
+
+/* 「數量/單價」手動覆蓋旗標 —— 使用者動過就不再自動帶入 */
+let manualQty=false;
+function markManual(){ manualQty=true; el('reauto').checked=false; }
+function reautoOn(){ if(el('reauto').checked){ manualQty=false; } recalc(); }
+let manualPrice=false;
+function markPrice(){ manualPrice=true; }
+function typeChanged(){ manualPrice=false; recalc(); }
+function toggleFee(){ el('stairFee').disabled=!el('optStair').checked; el('nightFee').disabled=!el('optNight').checked; el('parkFee').disabled=!el('optPark').checked; el('travelFee').disabled=!el('optTravel').checked; }
+function toggleDisc(){ const on=el('optDisc').checked; ['discType','discThr','discMode','discVal','tierT1','tierD1','tierT2','tierD2','tierT3','tierD3'].forEach(id=>{const e=el(id); if(e) e.disabled=!on;}); }
+
+/* DOM → 純輸入物件（IO 集中在這裡）*/
+function readState(){
+  const prep={}; WALL_PREP.forEach(p=>{ const cb=el('prepList').querySelector(`[data-prep="${p.id}"]`), pr=el('prepList').querySelector(`[data-prepprice="${p.id}"]`); prep[p.id]={on:cb&&cb.checked, price:pr?pr.value:0}; });
+  const addon={}; ADDONS.forEach(a=>{ const cb=el('addonList').querySelector(`[data-addon="${a.id}"]`), q=el('addonList').querySelector(`[data-addonqty="${a.id}"]`); addon[a.id]={on:cb&&cb.checked, qty:q?q.value:0}; });
+  const board={}; BOARD_ADDONS.forEach(b=>{ const cb=el('boardAddons').querySelector(`[data-board="${b.id}"]`); board[b.id]=cb&&cb.checked; });
+  return {
+    wallW:el('wallW').value, wallH:el('wallH').value, deduct:el('deduct').value,
+    matpat:document.querySelector('input[name="matpat"]:checked').value, baseType:el('baseType').value,
+    matUnit:el('matUnit').value, matFw:el('matFw').value, matRollLen:el('matRollLen').value, matPrice:el('matPrice').value, matLoss:el('matLoss').value, matQtyManual:el('matManualQty').value, matSwap:el('matSwap').checked,
+    matRollYard:el('matRollYard').value, ry:(curModel&&curModel.ry)?curModel.ry:el('matRollYard').value, moq:nz(el('matMoq').value), confirmQty:!!(curModel&&curModel.qs==='confirm'), qtyNote:(curModel&&curModel.qn)||'',
+    calcWide:!!(curModel&&curModel.calc==='wide'), dh:(curModel&&curModel.dh)||0, wideMode:el('matWideMode').value,
+    hasRepeat:!!(curModel&&curModel.hr), repeatVcm:(curModel&&curModel.rv)||0, repeatMode:el('matRepeatMode').value,
+    pieceW:el('pieceW').value, pieceH:el('pieceH').value, spare:el('spare').value,
+    optDisc:el('optDisc').checked, discType:el('discType').value, discMode:el('discMode').value, discVal:el('discVal').value, discThr:el('discThr').value,
+    tierT1:el('tierT1').value, tierD1:el('tierD1').value, tierT2:el('tierT2').value, tierD2:el('tierD2').value, tierT3:el('tierT3').value, tierD3:el('tierD3').value,
+    qtyManual:manualQty, qtyValue:el('qty').value, priceManual:manualPrice, basePriceValue:el('basePrice').value,
+    cabinet: el('cabinet') && el('cabinet').checked,
+    ceiling:el('ceiling').value, ceilOverlap:el('ceilOverlap').checked, high:el('high').value,
+    boardChi:el('boardChi').value, boardPos:el('boardPos').checked, board, prep, addon,
+    optStair:el('optStair').checked, stairFee:el('stairFee').value, optNight:el('optNight').checked, nightFee:el('nightFee').value, optPark:el('optPark').checked, parkFee:el('parkFee').value, optTravel:el('optTravel').checked, travelFee:el('travelFee').value,
+  };
+}
+
+/* 依單位/折扣類型同步欄位顯示（純 view 職責）*/
+function syncVisibility(inp){
+  const u=inp.matUnit;
+  el('matFwBox').style.display    = (u==='roll'||u==='strip'||u==='chi_len'||u==='cm_len'||u==='yard'||u==='roll_yard') ? 'block':'none';
+  el('matRollBox').style.display  = (u==='roll'||u==='strip') ? 'block':'none';
+  el('matRollYardBox').style.display = (u==='roll_yard') ? 'block':'none';
+  el('matPieceBox').style.display = (u==='piece'||u==='tile') ? 'flex':'none';
+  el('matWideModeBox').style.display   = inp.calcWide ? 'block':'none';
+  el('matRepeatModeBox').style.display = inp.hasRepeat ? 'block':'none';
+  el('matManualQtyBox').style.display = inp.confirmQty ? 'block':'none';
+  const isGlam = curBrand==='Glamora';
+  el('matSwapBox').style.display = isGlam ? 'flex':'none';
+  el('glamoraNote').style.display = isGlam ? 'block':'none';
+  toggleDisc();
+  const d=inp.discType;
+  el('discSingle').style.display = (d==='tier') ? 'none':'block';
+  el('discTier').style.display   = (d==='tier') ? 'block':'none';
+  el('discThrBox').style.display = (d==='manual') ? 'none':'block';
+}
+
+/* 結果 view-model → 畫面（純渲染，所有 DOM 寫入集中在這裡）*/
+function render(inp, vm){
+  const {mat, matc, disc, base, extras, rows, grandTotal, ruleMsg, wageWarn} = vm;
+  el('qtyNote').innerHTML = `工資計價用量：${mat.note}　<span style="color:#7a7167">（工資單位：${mat.unit}）</span>`;
+
+  el('matCostNote').innerHTML = matc.confirmQty
+    ? `⚠️ <b>此品項無法從牆面尺寸自動算用量</b>（如卷／Reel／捲）：${matc.qtyNote||''}系統${matc.price>0?('已帶單價 $'+matc.price.toLocaleString()+'／'+matc.qunit):'未帶單價'}。<b>請在上方「手動數量」填幾${matc.qunit}</b>，即以 數量×單價 算出材料費。`
+    : matc.price>0
+    ? `材料需求：<b>${matc.needQty} ${matc.qunit}</b>（${matc.useManual?'手動填入數量':matc.detail}，<b>無條件進位</b>）${matc.loss?'　＋損料加給 '+matc.loss+' → <b>'+matc.finalQty+' '+matc.qunit+'</b>':''}<br>採購量 <b>${matc.finalQty} ${matc.qunit}</b> × 單價 $${matc.price.toLocaleString()}/${matc.qunit}${matc.swapAdd?'　＋換材料 $'+matc.swapAdd.toLocaleString():''} ＝ 材料費 <span class="big">$${Math.round(matc.cost).toLocaleString()}</span><span class="untax">未稅</span>`
+    : `材料需求：<b>${matc.needQty} ${matc.qunit}</b>（${matc.detail}）。<span style="color:#7a7167">填入「單價」後算出材料費<span class="untax">未稅</span>。</span>`;
+  if(inp.optDisc && matc.cost>0){
+    el('discValHint').textContent = inp.discMode==='rate' ? '折（8=8折）' : '折抵元';
+    el('matCostNote').innerHTML += `<br><span style="color:var(--brick);font-weight:600">🏷️ 折扣檻：${disc.note}${disc.amt>0?'　→ 折後材料費 <b>$'+Math.round(disc.final).toLocaleString()+'</b>':''}</span>`;
+  }
+
+  if(!manualQty){ el('qty').value = mat.qty; }
+  el('unitHint').textContent = `單位：${base.unit}（自動帶入，可改）`;
+  if(!manualPrice){ el('basePrice').value = base.price; }
+  el('priceHint').textContent = base.priceMax ? `元/${base.unit}（區間 ${base.price}~${base.priceMax}，可改）` : `元/${base.unit}（可改）`;
+
+  el('sumStair').textContent = '$'+extras.stair.toLocaleString();
+  el('sumNight').textContent = '$'+extras.night.toLocaleString();
+  el('sumPark').textContent  = '$'+extras.park.toLocaleString();
+  el('sumTravel').textContent = '$'+extras.travel.toLocaleString();
+  el('sumExtra').textContent = '$'+extras.extra.toLocaleString();
+
+  el('breakdown').innerHTML = rows.map(r => r.kind==='section'
+      ? `<div class="rsection">${r.title}</div>`
+      : `<div class="rline"><span class="lbl">${r.label}</span><span class="val">${r.value}</span></div>`+(r.note?`<div class="rline sub"><span class="lbl">${r.note}</span><span class="val"></span></div>`:'')
+  ).join('');
+  el('grandTotal').textContent = grandTotal;
+  el('ruleNote').innerHTML = (wageWarn ? wageWarn+'<br>' : '') + (ruleMsg || (wageWarn ? '' : '＊w53 少於10支、或混貼未滿4000 時，這裡顯示補貼提示。'));
+}
+
+/* 主流程：讀狀態 → 同步顯示 → 純計算 → 渲染 */
+function recalc(){ const inp=readState(); syncVisibility(inp); render(inp, buildResult(inp)); }
+
+/* ---- 型號資料庫（外部 wallpaper_db.js）＋ typeahead ---- */
+const WPDB = window.WPDB_META || window.WPDB || [];
+let curModel=null, curBrand='京上', priceReqSeq=0;
+const WPMAP={m2:'m2',roll:'roll',yard:'yard',roll_yard:'roll_yard',tile:'tile',reel:'reel'};
+async function getPrice(b,k){
+  // 本機測試：若已注入 window.WPDB_PRICES 就直接查（無 API 環境用）
+  if(window.WPDB_PRICES) return (window.WPDB_PRICES[b+'|'+String(k).toUpperCase()] ?? null);
+  try{
+    const r=await fetch(`/api/price?b=${encodeURIComponent(b)}&k=${encodeURIComponent(k)}`,{headers:{accept:'application/json'}});
+    if(r.ok){ return (await r.json()).p; }
+    if(r.status===404) return null;      // 查無 → 需個案詢價
+    return undefined;                    // 其他（400/500）
+  }catch(e){ return undefined; }          // 無 API（本機 file:// 或靜態伺服器）
+}
+async function fillFromModel(){
+  const info=el('modelInfo');
+  if(!WPDB.length){ info.innerHTML='⚠️ 型號資料庫未載入（本機請確認 wallpaper_meta.js 與本檔在同資料夾；線上版正常）。可手動填單位／單價。'; recalc(); return; }
+  const norm=s=>String(s||'').toUpperCase().replace(/\s|系列/g,'');
+  const qn=norm(el('matModel').value);
+  let hit=null;
+  if(qn){
+    const sp=k=>{const m=String(k).toUpperCase().match(/^(.*?)X{2,}/);return m&&m[1]?m[1]:null;};  // 佔位碼系列前綴 YSQ-XXXX→YSQ-
+    const find=arr=>arr.find(r=>norm(r.k)===qn)||arr.find(r=>norm(r.k).replace(/-/g,'')===qn.replace(/-/g,''))||arr.find(r=>norm(r.k).startsWith(qn))||arr.find(r=>{const p=sp(r.k);return p&&qn.startsWith(p)&&qn.length>p.length;});
+    hit=find(WPDB.filter(r=>r.b===curBrand))||find(WPDB);   // 先當前品牌，再全庫；不再用短key前綴搶匹配
+  }
+  curModel = hit || null;
+  if(!hit){
+    info.innerHTML=el('matModel').value?'⚠️ 查無此型號，可手動填單位／單價（或從下拉提示選）':`<b>已接型號資料庫（${WPDB.length} 型號）：</b>先選品牌 → 選型號自動查價`;
+    recalc(); return;
+  }
+  if(hit.w) el('matFw').value=hit.w;
+  if(hit.rl) el('matRollLen').value=Math.round(hit.rl*100);
+  if(hit.ry) el('matRollYard').value=hit.ry;
+  const um=WPMAP[hit.un];
+  if(um) el('matUnit').value=um;
+  el('matMoq').value = hit.moq || 0;   // 型號帶入最低採購量（可改）
+  const confirmTxt = hit.qs==='confirm' ? `　<span style="color:#b85c00;font-weight:700">（⚠️ 用量待確認/詢價：${hit.qn||'算法未定義'}）</span>` : '';
+  const seriesTxt = (/X{2,}/.test(String(hit.k).toUpperCase()) && norm(hit.k)!==qn) ? `　<span style="color:#3c6e8f;font-weight:700">（依「${hit.k}」系列帶價，你的實際型號適用此系列）</span>` : '';
+  const moqTxt = hit.moq ? `　MOQ:<b>${hit.moq}${hit.u}</b>` : '';
+  const meta = `✅ <b>${hit.c}</b>（${hit.b}・${hit.bk}）　材質：${hit.m||'—'}${hit.col?'　系列:'+hit.col:''}　幅寬：<b>${hit.w||'?'}cm</b>${hit.rl?'　卷長:'+hit.rl+'m':''}${hit.ry?'　每捲:'+hit.ry+'碼':''}　單位：<b>${hit.u}</b>` + seriesTxt;
+  const tail = (um?'':'　<span style="color:#b85c00;font-weight:700">（此單位需另詢價，請手動選單位）</span>')+confirmTxt;
+  info.innerHTML = meta + '　單價：<b>查價中…</b>' + tail;
+  recalc();
+  const token = ++priceReqSeq;
+  const price = await getPrice(hit.b, hit.k);
+  if(token !== priceReqSeq) return;      // 已切換型號，捨棄舊回應
+  let ptxt;
+  if(price===null){ el('matPrice').value=0; if(curModel) curModel._noprice=true; ptxt='<b style="color:#b85c00">需個案詢價</b>'; }
+  else if(price===undefined){ ptxt='<b style="color:#b85c00">查價服務暫不可用（本機無 API）</b>'; }
+  else { el('matPrice').value=price; if(curModel) curModel.p=price; ptxt=`<b>$${price.toLocaleString()}</b>`; }
+  info.innerHTML = meta + '　單價：' + ptxt + moqTxt + tail;
+  recalc();
+}
+/* 型號 可搜尋下拉選單（combobox）：點開可選、打字可篩、限量算圖以支援上千筆 */
+function modelMatches(){
+  if(!WPDB.length) return [];
+  const pool=WPDB.filter(r=>r.b===curBrand);              // 只在目前品牌內
+  const raw=(el('matModel').value||'').trim(), q=raw.toUpperCase().replace(/\s|系列/g,'');
+  if(!q) return pool.slice(0,2000);
+  const pre=[], inc=[];
+  for(const r of pool){
+    const K=r.k.toUpperCase();
+    if(K.startsWith(q)) pre.push(r);
+    else if(K.includes(q)||(r.c&&r.c.toUpperCase().includes(raw.toUpperCase()))||(function(){const m=K.match(/^(.*?)X{2,}/);const p=m&&m[1]?m[1]:null;return p&&q.startsWith(p)&&q.length>p.length;})()) inc.push(r);
+  }
+  return pre.concat(inc).slice(0,200);
+}
+function renderModelPanel(){
+  const panel=el('modelPanel'); if(!panel) return;
+  const list=modelMatches();
+  const total=WPDB.filter(r=>r.b===curBrand).length;
+  if(!list.length){ panel.innerHTML=`<div class="combo-empty">${curBrand} 查無相符型號，可直接在下方手動填</div>`; return; }
+  const CGCLS={'京上':'cg-京上','諾奇':'cg-諾奇','法帛':'cg-法帛','Glamora':'cg-Glamora','Holland & Sherry':'cg-hs'};
+  const head=`<div class="combo-group ${CGCLS[curBrand]||''}">${curBrand}<span class="cg-n">${list.length}${list.length<total?' / 共'+total+' 筆':' 筆'}</span></div>`;
+  panel.innerHTML = head + list.map(r=>{
+    const pr = window.WPDB_PRICES ? window.WPDB_PRICES[r.b+'|'+String(r.k).toUpperCase()] : undefined;
+    return `<div class="combo-item" data-k="${r.k}"><span class="ci-code">${r.c}</span><span class="ci-meta">${r.w||'?'}cm · ${r.u}${pr!=null?' · $'+Number(pr).toLocaleString():''}</span></div>`;
+  }).join('');
+}
+function openModelDropdown(){ renderModelPanel(); const p=el('modelPanel'); if(p) p.classList.add('open'); }
+function closeModelDropdown(){ const p=el('modelPanel'); if(p) p.classList.remove('open'); }
+function toggleModelDropdown(){ const p=el('modelPanel'); if(!p) return; p.classList.contains('open')?closeModelDropdown():openModelDropdown(); }
+function pickModel(k){ el('matModel').value=k; closeModelDropdown(); fillFromModel(); }
+function onModelInput(){ openModelDropdown(); fillFromModel(); }
+el('modelPanel').addEventListener('mousedown', e=>{ const it=e.target.closest('.combo-item'); if(it){ e.preventDefault(); pickModel(it.dataset.k); } });
+document.addEventListener('mousedown', e=>{ const c=el('modelCombo'); if(c && !c.contains(e.target)) closeModelDropdown(); });
+/* 牆面材料品牌名單（有建庫→型號下拉；未建庫→手動填價） */
+const BRANDS=[
+  {b:'京上',c:'#3c6e8f'},{b:'諾奇',c:'#a8472e'},{b:'法帛',c:'#b08d4e'},{b:'國可傲',c:'#2f7d8c'},
+  {b:'Meystyle',c:'#6a5acd'},{b:'MAYA Romanoff',l:'MAYA',c:'#c0392b'},{b:'Phillip Jeffries',l:'Phillip J.',c:'#2e8b7a'},
+  {b:'DWC',c:'#4a6fa5'},{b:'Isidore Leroy',l:'Isidore L.',c:'#8a6d2e'},{b:'Sidney Paul & Co',l:'Sidney Paul',c:'#556b2f'},
+  {b:'Glamora',c:'#7d5ba6'},{b:'Holland & Sherry',l:'H&S',c:'#5a7a52'},{b:'絲邑工坊',c:'#a0522d'},
+  {b:'Brentano',c:'#607d8b'},{b:'臺製/手填品項',l:'🧰 臺製/手填品項',c:'#3f7a5a'},{b:'自行輸入',l:'✍️自行輸入',c:'#6b625a'}
+];
+const isManualBrand = b => b==='自行輸入' || b==='臺製/手填品項';   // 手填類別（無型號庫）
+function brandHasData(b){ return !isManualBrand(b) && WPDB.some(r=>r.b===b); }
+function renderBrandButtons(){
+  el('brandBtns').innerHTML = BRANDS.map(x=>{
+    const dot = (!isManualBrand(x.b) && !brandHasData(x.b)) ? '<span class="bdot">·手動</span>' : '';
+    return `<button type="button" class="brand-btn" data-b="${x.b}" data-color="${x.c}" onclick="selectBrand(this.dataset.b)">${x.l||x.b}${dot}</button>`;
+  }).join('');
+}
+function applyBrandActive(){
+  document.querySelectorAll('.brand-btn').forEach(x=>{
+    const on=x.dataset.b===curBrand;
+    x.classList.toggle('active',on);
+    x.style.background=on?(x.dataset.color||'#6b625a'):'';
+    x.style.borderColor=on?(x.dataset.color||'#6b625a'):'';
+  });
+}
+function selectBrand(b){
+  curBrand=b; applyBrandActive(); el('matModel').value=''; curModel=null;
+  if(isManualBrand(b) || !brandHasData(b)){
+    closeModelDropdown();
+    el('modelInfo').innerHTML =
+        b==='自行輸入'      ? '✍️ <b>自行輸入模式</b>：不需選型號，請直接在下方選「計價單位」並填「材料單價」，系統照常算材料費（未稅）。'
+      : b==='臺製/手填品項' ? '🧰 <b>臺製/手填品項</b>：台灣本地材料，不需選型號——請直接在下方選「計價單位」並填「材料單價」（廠商報價）；耗損用「損料加給」手動加。'
+      : `✍️ <b>${b}</b>：此品牌尚未建入型號庫，請直接在下方選「計價單位」並<b>手動填單價</b>（採購詢價）。`;
+    el('matModel').placeholder = isManualBrand(b) ? (b+'（不需選型號）') : (b+'（手動填單價）');
+    recalc(); return;
+  }
+  el('matModel').placeholder='選 '+b+' 型號，或打字搜尋…';
+  openModelDropdown(); el('matModel').focus();
+}
+
+initUI();
+renderBrandButtons();
+applyBrandActive();
+toggleFee();
+recalc();
+{ const pd=el('priceDate'); if(pd) pd.textContent = window.WPDB_PRICES_DATE || '未提供'; }
+</script>
+<script src="../shared/quote-bridge.js"></script>
+<script>
+/* ── Muladeco ERP MVP：帶入報價單（直接用計算層純函式）── */
+mdRegisterCollector(function(){
+  const inp = readState();
+  const r = buildResult(inp);
+  const model = (el('matModel') && el('matModel').value.trim()) || '';
+  const wall = '牆 '+(+inp.wallW||0)+'×'+(+inp.wallH||0)+'cm';
+  const items = [];
+  if(r.matCost > 0){
+    if(r.discAmt > 0){
+      items.push({ name:'壁紙/壁布 材料費（折後）'+(model?'— '+model:''),
+        spec: wall+'，'+r.matc.finalQty+r.matc.qunit+' × $'+r.matc.price.toLocaleString()+'，折扣後 $'+Math.round(r.matCostFinal).toLocaleString(),
+        qty:1, unit:'式', cost:Math.round(r.matCostFinal) });
+    } else {
+      items.push({ name:'壁紙/壁布 材料費'+(model?' — '+model:''),
+        spec: wall+'，'+r.matc.finalQty+r.matc.qunit+' × $'+r.matc.price.toLocaleString()+'/'+r.matc.qunit,
+        qty:r.matc.finalQty, unit:r.matc.qunit, cost:r.matc.price });
+    }
+  }
+  if(r.subtotal > 0){
+    items.push({ name:'壁紙/壁布 施工工資', spec: r.base.name+'，'+wall+(r.wageMin?'，未達低消以$4,000計(原始$'+Math.round(r.rawWage).toLocaleString()+')':''),
+      qty:1, unit:'式', cost:Math.round(r.subtotal) });
+  }
+  if(r.extra > 0){
+    items.push({ name:'施工額外費用（樓梯/夜間/停車）', spec:'人工估列', qty:1, unit:'式', cost:Math.round(r.extra), margin:0 });
+  }
+  if(!items.length) return {error:'請先輸入牆面尺寸完成計算'};
+  return {items};
+}, '壁紙工程');
+</script>
+</body>
+</html>

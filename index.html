@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Muladeco 計算工具</title>
+<style>
+  :root{
+    --cream:#faf6ef; --paper:#fffdf9; --ink:#2e2a24; --muted:#7a7167;
+    --brick:#a8472e; --brick-soft:#c8694e; --line:#e7ddcf; --gold:#b08d4e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC",-apple-system,sans-serif;
+    color:var(--ink);min-height:100vh;line-height:1.6;
+    display:flex;flex-direction:column;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.028'/%3E%3C/svg%3E"),
+      radial-gradient(1100px 480px at 50% -8%, #fdf8ee 0%, rgba(253,248,238,0) 62%),
+      var(--cream);
+  }
+  header{padding:56px 24px 6px;text-align:center}
+  header h1{
+    font-family:"Noto Serif CJK TC","Noto Serif TC",serif;
+    font-size:27px;font-weight:700;letter-spacing:3px;
+  }
+  header h1 .brand{color:var(--brick)}
+  .rule{
+    width:64px;height:2px;margin:16px auto 0;border:0;
+    background:linear-gradient(90deg, rgba(176,141,78,0) 0%, var(--gold) 50%, rgba(176,141,78,0) 100%);
+  }
+  main{
+    flex:1;width:100%;max-width:1020px;margin:30px auto 20px;padding:0 24px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;
+    align-content:start;
+  }
+  /* 工具識別色（見 07_dev_docs/20260710_設計Token標準.md §6）：靛藍=窗簾、磚紅=壁紙、森綠=裱板 */
+  a.card[href="curtain/"]{--tc:#3f5c8a;--tcw:#e9edf4}
+  a.card[href="wallpaper/"]{--tc:#a8472e;--tcw:#f6e9e3}
+  a.card[href="board/"]{--tc:#3f7a53;--tcw:#e6efe6}
+  a.card{
+    display:flex;flex-direction:column;position:relative;
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    border-left:6px solid var(--tc);
+    padding:26px 24px 22px;text-decoration:none;color:var(--ink);
+    box-shadow:0 1px 3px rgba(0,0,0,.03);
+    transition:transform .15s, box-shadow .15s, border-color .15s;
+  }
+  a.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.08);border-color:var(--tc)}
+  a.card:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+  a.card .icon{
+    font-size:26px;line-height:1;width:48px;height:48px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--tcw);border-radius:12px;
+  }
+  a.card h2{
+    font-family:"Noto Serif CJK TC","Noto Serif TC",serif;
+    font-size:18px;color:var(--brick);margin:12px 0 6px;letter-spacing:.5px;
+  }
+  a.card p{font-size:13px;color:var(--muted);line-height:1.7}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chips span{
+    font-size:11.5px;color:var(--muted);background:var(--cream);
+    border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap;
+  }
+  a.card .go{
+    margin-top:16px;font-size:12.5px;font-weight:600;color:var(--gold);
+    letter-spacing:.5px;transition:color .15s;
+  }
+  a.card:hover .go{color:var(--tc)}
+  footer{
+    padding:18px 24px 26px;text-align:center;
+    font-size:11.5px;color:var(--muted);letter-spacing:1px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    a.card, a.card .go{transition:none}
+    a.card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="brand">MULADECO</span> 計算工具</h1>
+  <hr class="rule">
+</header>
+<main>
+  <a class="card" href="curtain/">
+    <div class="icon">🪟</div><h2>窗簾算料幫手</h2>
+    <p>選簾型、輸尺寸，直接算用料與建議售價。</p>
+    <div class="chips"><span>垂直簾</span><span>羅馬簾</span><span>GKA KASA</span><span>造型上蓋</span><span>亨特道格拉斯</span></div>
+    <span class="go">開啟 →</span>
+  </a>
+  <a class="card" href="wallpaper/">
+    <div class="icon">🎨</div><h2>壁紙／壁布 計算</h2>
+    <p>材料費＋施工工資，內建品牌定價與型號庫。</p>
+    <div class="chips"><span>型號資料庫</span><span>品牌定價</span><span>MOQ</span><span>施工工資</span></div>
+    <span class="go">開啟 →</span>
+  </a>
+  <a class="card" href="board/">
+    <div class="icon">🪵</div><h2>布料／皮料 裱板工資</h2>
+    <p>才數 × 海綿厚度單價，另加來回運費。</p>
+    <div class="chips"><span>才數換算</span><span>含海綿</span><span>來回運費</span></div>
+    <span class="go">開啟 →</span>
+  </a>
+</main>
+<footer>MULADECO 樺品生活時尚 · 內部報價與算料工具</footer>
+<!-- 報價單產生器已封存（2026-07-07）：程式仍在 quote/，待其他工具完成後再評估恢復。見版本索引 V3.6。 -->
+</body>
+</html>

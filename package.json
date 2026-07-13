@@ -1,0 +1,15 @@
+{
+  "name": "muladeco-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "http-server . -p 4173 -a 127.0.0.1 -c-1",
+    "test:parity": "playwright test",
+    "test:parity:remote": "CANDIDATE_BASE_URL=https://yulife1289-dev.github.io/muladeco-tools playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "http-server": "^14.1.1"
+  }
+}

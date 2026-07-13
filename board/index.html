@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>牆面裱板 材料＋工資計算器｜主布(碼) · 工資(才) · 含海綿</title>
+<style>
+  :root{
+    /* 共用中性底（三工具一致） */
+    --cream:#faf6ef; --paper:#fffdf9; --ink:#2e2a24; --muted:#7a7167;
+    --line:#e7ddcf; --gold:#b08d4e;
+    /* 語意色（保留） */
+    --ok:#5a7a52; --warn:#b3743a; --todo:#b85c00; --calc:#3c6e8f; --plus:#c4622d;
+    /* 工具主色識別 — 裱板＝森綠（窗簾靛藍／壁紙磚紅） */
+    --brick:#3f7a53; --brick-soft:#5f9070; --tool-deep:#2f5e40; --wash:#e6efe6;
+    /* 焦點環 */
+    --ring:#b08d4e;
+    /* 字級階梯 */
+    --fs-h1:26px; --fs-h2:18px; --fs-body:14px; --fs-hint:12px; --fs-input:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans CJK TC","Noto Sans TC",-apple-system,sans-serif;background:var(--wash);color:var(--ink);line-height:1.6;padding:24px 16px;min-height:100vh}
+  .wrap{max-width:880px;margin:0 auto}
+
+  /* ── 標題區（整塊工具色頁首，落地即辨識） ── */
+  .toolhead{background:linear-gradient(135deg,var(--brick),var(--tool-deep));border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:0 6px 18px rgba(47,94,64,.22)}
+  .toolbadge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+  h1{font-family:"Noto Serif CJK TC","Noto Serif TC",serif;font-size:var(--fs-h1);font-weight:700;letter-spacing:1px;margin-bottom:4px;color:#fff}
+  .toolhead .sub{color:rgba(255,255,255,.86);font-size:13.5px;margin-bottom:0}
+
+  /* ── Banner 系統（統一：左色條＋圖示＋標題＋內文） ── */
+  .bnr{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:13px 16px;margin-bottom:10px;font-size:13px;line-height:1.65;background:var(--paper)}
+  .bnr .bnr-ic{font-size:16px;line-height:1.5;flex-shrink:0}
+  .bnr .bnr-tx{flex:1}
+  .bnr .bnr-t{display:block;font-weight:700;margin-bottom:2px}
+  .bnr b{font-weight:700}
+  /* 資訊（計算邏輯） */
+  .bnr.b-info{border-left-color:var(--calc);background:#eef4f7;color:#244b5e}
+  .bnr.b-info .bnr-t,.bnr.b-info b{color:var(--calc)}
+  /* 提醒（運費非固定） */
+  .bnr.b-warn{border-left-color:var(--todo);background:#fff3e0;color:#8a4500}
+  .bnr.b-warn .bnr-t,.bnr.b-warn b{color:var(--todo)}
+  /* 關鍵（記得加海綿）— 最高視覺權重 */
+  .bnr.b-key{border-left-width:5px;border-left-color:#c0392b;background:#fff0f0;color:#c0392b;font-size:13.5px;font-weight:600;margin-bottom:18px}
+  .bnr.b-key .bnr-t,.bnr.b-key b{color:#c0392b;font-weight:800}
+
+  /* ── 卡片 ── */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .card h2{font-family:"Noto Serif CJK TC",serif;font-size:var(--fs-h2);color:var(--brick);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .layer-no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--brick);color:#fff;font-size:14px;font-weight:700;flex-shrink:0}
+  .card .step-label{font-size:12.5px;color:var(--muted);margin-bottom:16px;border-bottom:2px solid var(--line);padding-bottom:10px}
+  /* 區塊分隔小標（材料 / 工資 群組） */
+  .seg{font-size:12.5px;font-weight:800;color:var(--brick);letter-spacing:.5px;margin:4px 0 8px;display:flex;align-items:center;gap:6px}
+  .seg::before{content:"";width:14px;height:2px;background:var(--brick-soft);border-radius:2px}
+
+  /* ── 表單 ── */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:6px}
+  .field .hint{display:block;font-size:var(--fs-hint);color:var(--muted);font-weight:400;line-height:1.5;margin-top:3px;margin-left:0}
+  .field input,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-size:var(--fs-input);font-family:inherit;background:#fff;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+  .field input:hover,.field select:hover{border-color:var(--brick-soft)}
+  .row{display:flex;gap:12px}
+  .row .field{flex:1}
+
+  /* ── 選項（海綿厚度） ── */
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .opt{display:flex}
+  .opt input{position:absolute;opacity:0;width:0;height:0}
+  .opt label{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13.5px;font-weight:600;cursor:pointer;text-align:center;color:var(--muted);background:var(--paper);transition:transform .12s,box-shadow .12s,background .12s,border-color .12s,color .12s;line-height:1.4}
+  .opt label:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(74,107,83,.16);border-color:var(--brick-soft)}
+  .opt label .pp{display:block;font-size:12px;font-weight:800;color:var(--brick-soft);margin-top:3px}
+  .opt input:checked+label{background:var(--brick-soft);color:#fff;border-color:var(--brick-soft)}
+  .opt input:checked+label .pp{color:#e6f0e2}
+  .opt input:focus-visible+label{outline:2px solid var(--ring);outline-offset:2px}
+
+  /* ── 勾選列 ── */
+  .checkrow{display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--paper);min-height:48px;transition:transform .12s,box-shadow .12s,border-color .12s}
+  .checkrow:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(74,107,83,.14);border-color:var(--brick-soft)}
+  .checkrow.paid{border-color:#ecc9b3;background:#fffaf3}
+  .checkrow input[type=checkbox]{margin-top:0;width:auto;flex-shrink:0;transform:scale(1.2)}
+  .checkrow .txt{flex:1}
+  .checkrow .txt .t{font-size:13.5px;font-weight:600}
+  .checkrow .txt .d{font-size:12px;color:var(--muted)}
+  .checkrow .qtybox{width:120px;flex-shrink:0}
+  .checkrow .qtybox input{width:100%;padding:9px 10px;font-size:14px;border:1px solid var(--line);border-radius:8px;text-align:right;background:#fff}
+
+  /* ── 計算提示 ── */
+  .calcnote{background:#eef4f7;border:1px solid #cfe0e8;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#244b5e;margin-top:10px;line-height:1.7}
+  .calcnote b{color:var(--calc)}
+  /* 材料計算提示（森綠版，與工資區藍色提示分色） */
+  .calcnote.mat{background:var(--wash);border-color:#bcd7c2;color:#2f5e40}
+  .calcnote.mat b{color:var(--tool-deep)}
+  .calcnote .warn-amber{display:block;margin-top:6px;color:#8a4500;font-weight:700}
+
+  details{margin-top:10px}
+  summary{cursor:pointer;font-size:12.5px;color:var(--calc);font-weight:600;padding:4px 2px;border-radius:6px}
+  .param-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .param-grid .field{flex:1;min-width:130px;margin-bottom:0}
+
+  /* ── 結果 ── */
+  .result{background:linear-gradient(135deg,#fbf3e8,#f7ead7);border:1px solid var(--gold);border-radius:16px;padding:22px;margin-top:6px}
+  .result h2{color:var(--brick);font-family:"Noto Serif CJK TC",serif;font-size:var(--fs-h2);margin-bottom:14px}
+  .rline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #d8c4a0;font-size:14.5px}
+  .rline .lbl{color:var(--ink)}
+  .rline .val{font-weight:700;color:var(--ink)}
+  .rline.sub{font-size:12px;padding:2px 0 7px 16px;line-height:1.6}
+  .rline.sub .lbl{color:#a89a86}
+  .rsection{font-size:13px;font-weight:800;color:var(--brick);margin:16px 0 4px;letter-spacing:.5px}
+  .subtotal{display:flex;justify-content:space-between;padding:6px 0 8px;font-size:13.5px;color:var(--muted);border-bottom:1px dashed #d8c4a0}
+  .subtotal .v{font-weight:700;color:var(--ink)}
+  .grand{background:var(--brick);color:#fff;border-radius:12px;padding:14px 18px;margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+  .grand .lbl{font-size:15px;font-weight:600}
+  .grand .val{font-size:26px;font-weight:800;font-family:"Noto Serif CJK TC",serif}
+
+  .foot{text-align:center;color:var(--muted);font-size:11.5px;margin-top:18px;line-height:1.7}
+
+  /* ── 鍵盤焦點（可及性） ── */
+  a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,
+  .checkrow:focus-within{outline:2px solid var(--ring);outline-offset:2px}
+  .field input:focus-visible,.field select:focus-visible{outline:none;border-color:var(--brick-soft);box-shadow:0 0 0 3px rgba(176,141,78,.28)}
+
+  .card .step-label .warn-red{display:block;margin-top:6px;color:#c0392b;font-weight:700;font-size:12.5px;line-height:1.55}
+
+  @media(max-width:560px){.row{flex-direction:column;gap:0}.opts{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolhead">
+    <span class="toolbadge">🪵 裱板工具</span>
+    <h1>牆面裱板 材料＋工資計算器</h1>
+    <p class="sub">材料（主布 · 碼）＋工資（含海綿 · 才）分開計算｜主布單價手填、自動判斷併排省料</p>
+  </div>
+
+  <div class="bnr b-key">
+    <span class="bnr-ic">⚠️</span>
+    <div class="bnr-tx"><span class="bnr-t">記得加海綿厚度與留份！</span>布料／皮料要包覆海綿、再折到底板後方，除了正面寬高，務必再加算 <b>海綿厚度（每邊各一次，共 2×）</b> 與 <b>四邊留份（縫份）</b>，否則送來的布料會不夠包覆。</div>
+  </div>
+
+  <div class="bnr b-info">
+    <span class="bnr-ic">📐</span>
+    <div class="bnr-tx"><span class="bnr-t">計算邏輯（材料與工資分開，單位不同）</span>
+      <b>① 材料（碼）</b>：布片＝正面 ＋ 海綿厚度×2（左右／上下）＋ 四邊留份；依<b>幅寬</b>判斷能併排幾片省料，片寬超過幅寬則自動算需拼接幾幅；布長 ÷ 91 ＝ 碼（進位 0.1）× 主布單價。<br>
+      <b>② 工資（才）</b>：每片面積換算「才」無條件進位 × 海綿工法單價，再加來回運費。<b>1 才 ＝ 30.3 × 30.3 ≒ 918 cm²</b>（可於下方進階調整）。</div>
+  </div>
+  <div class="bnr b-warn">
+    <span class="bnr-ic">🚚</span>
+    <div class="bnr-tx"><span class="bnr-t">來回運費非固定</span>請先<b>向師父詢問價格</b>，再勾選並填入金額；未詢價前可先不勾。</div>
+  </div>
+
+  <!-- 1 表板材料計算（碼／幅） -->
+  <div class="card">
+    <h2><span class="layer-no">1</span> 表板材料計算</h2>
+    <div class="step-label">算「主布用量（碼）× 單價」的材料費。此區只算材料，<b>才數／工資在下方第 2 卡</b>，兩者單位不同不可混。</div>
+
+    <div class="seg">表板尺寸與數量</div>
+    <div class="row">
+      <div class="field"><label>表板寬 <span class="hint">cm（正面）</span></label><input type="number" id="boardW" value="120" min="0" step="0.1" oninput="recalc()"></div>
+      <div class="field"><label>表板高 <span class="hint">cm（正面）</span></label><input type="number" id="boardH" value="60" min="0" step="0.1" oninput="recalc()"></div>
+      <div class="field"><label>表板數量 <span class="hint">片，預設1</span></label><input type="number" id="qty" value="1" min="1" step="1" oninput="recalc()"></div>
+    </div>
+
+    <div class="seg">海綿厚度（併入尺寸；每維各加 2×）</div>
+    <div class="step-label" style="border:none;margin:0 0 8px;padding:0">留空時依「表板工資計算」的海綿工法自動帶入；手填後不覆蓋。才數與材料布片的寬高都各加 <b>2×</b> 厚度（包覆兩側）。</div>
+    <div class="row">
+      <div class="field"><label>海綿厚度寬 <span class="hint">cm，選填</span></label><input type="number" id="spongeW" value="" min="0" step="0.1" placeholder="0" oninput="onSpongeInput()"></div>
+      <div class="field"><label>海綿厚度高 <span class="hint">cm，選填</span></label><input type="number" id="spongeH" value="" min="0" step="0.1" placeholder="0" oninput="onSpongeInput()"></div>
+    </div>
+
+    <div class="seg">布料條件</div>
+    <div class="row">
+      <div class="field"><label>布料幅寬 <span class="hint">cm，手填（窄幅140/145；大寬幅例280/320）</span></label><input type="number" id="fabricW" value="145" min="0" step="1" oninput="recalc()"></div>
+      <div class="field"><label>主布單價 <span class="hint">每碼，手填（種類多、不帶預設）</span></label><input type="number" id="matUnit" value="" min="0" step="1" placeholder="採購／師父詢價後填入" oninput="recalc()"></div>
+    </div>
+    <div class="field"><label>有無對花 <span class="hint">有花紋要對齊會影響下訂布量</span></label>
+      <select id="patMatch" onchange="onPatChange()">
+        <option value="no">無對花（素面／不需對齊）</option>
+        <option value="yes">有對花（需對齊花紋）</option>
+      </select>
+    </div>
+    <div class="field" id="repeatField" style="display:none"><label>花距（圖案循環高度） <span class="hint">對花款才填，cm；每排長度進位到整數個花距</span></label><input type="number" id="repeat" value="64" min="0" step="0.5" oninput="recalc()"></div>
+
+    <div class="seg">四邊留份（縫份 · 折到板後）</div>
+    <div class="step-label" style="border:none;margin:0 0 8px;padding:0">師傅確認：布往後折的留份預設<b>上下左右各 4cm</b>，已計入布料尺寸；特殊情況可改。</div>
+    <div class="row">
+      <div class="field"><label>上留份 <span class="hint">cm</span></label><input type="number" id="marT" value="4" min="0" step="0.5" oninput="recalc()"></div>
+      <div class="field"><label>下留份 <span class="hint">cm</span></label><input type="number" id="marB" value="4" min="0" step="0.5" oninput="recalc()"></div>
+      <div class="field"><label>左留份 <span class="hint">cm</span></label><input type="number" id="marL" value="4" min="0" step="0.5" oninput="recalc()"></div>
+      <div class="field"><label>右留份 <span class="hint">cm</span></label><input type="number" id="marR" value="4" min="0" step="0.5" oninput="recalc()"></div>
+    </div>
+    <div class="calcnote mat" id="fabricNote"></div>
+  </div>
+
+  <!-- 2 表板工資計算（才 × 海綿工法） -->
+  <div class="card">
+    <h2><span class="layer-no">2</span> 表板工資計算</h2>
+    <div class="step-label">才數＝每片面積（含海綿）無條件進位 × 海綿工法單價。<span class="warn-red">⚠ 才是台制單位（1才≒918cm²），與上方材料的碼／幅完全不同，數字不可互相套用。</span></div>
+
+    <div class="seg">海綿厚度 / 工法（決定每才單價）</div>
+    <div class="opts" id="tierOpts">
+      <div class="opt"><input type="radio" name="tier" id="t0" value="0" checked onchange="onTierChange()"><label for="t0">平蹦（無海綿）<span class="pp">140 / 才</span></label></div>
+      <div class="opt"><input type="radio" name="tier" id="t1" value="1" onchange="onTierChange()"><label for="t1">0.6 cm 海綿<span class="pp">155 / 才</span></label></div>
+      <div class="opt"><input type="radio" name="tier" id="t2" value="2" onchange="onTierChange()"><label for="t2">1 cm 海綿<span class="pp">180 / 才</span></label></div>
+      <div class="opt"><input type="radio" name="tier" id="t3" value="3" onchange="onTierChange()"><label for="t3">2 / 2.5 cm 海綿<span class="pp">210 / 才</span></label></div>
+      <div class="opt"><input type="radio" name="tier" id="t4" value="4" onchange="onTierChange()"><label for="t4">3.8 / 5 / 6.4 cm 海綿<span class="pp">220 / 才</span></label></div>
+      <div class="opt"><input type="radio" name="tier" id="t5" value="5" onchange="onTierChange()"><label for="t5">7.6 cm 海綿<span class="pp">220 / 才</span></label></div>
+    </div>
+    <div class="calcnote" id="areaNote"></div>
+  </div>
+
+  <!-- 3 來回運費 -->
+  <div class="card">
+    <h2><span class="layer-no">3</span> 來回運費</h2>
+    <div class="step-label">向師父詢價後勾選並填入金額（非固定）</div>
+    <label class="checkrow paid" for="freightChk">
+      <input type="checkbox" id="freightChk" onchange="recalc()">
+      <div class="txt">
+        <div class="t">加計來回運費</div>
+        <div class="d">勾選後請填入師父告知的運費金額</div>
+      </div>
+      <div class="qtybox"><input type="number" id="freight" value="0" min="0" step="50" placeholder="運費 $" oninput="document.getElementById('freightChk').checked=true;recalc()"></div>
+    </label>
+  </div>
+
+  <!-- 結果 -->
+  <div class="result">
+    <h2>💰 裱板總金額（材料 ＋ 工資）</h2>
+    <div id="breakdown"></div>
+    <div class="grand"><span class="lbl">裱板總金額（材料＋工資）</span><span class="val" id="grandTotal">$0</span></div>
+  </div>
+
+  <details>
+    <summary>⚙️ 進階參數（1 才的定義 · 1 碼的長度）</summary>
+    <div class="param-grid">
+      <div class="field"><label>1 才 ＝ <span class="hint">cm²</span></label><input type="number" id="chiCm2" value="918" min="1" step="1" oninput="recalc()"></div>
+      <div class="field"><label>1 碼 ＝ <span class="hint">cm</span></label><input type="number" id="yardCm" value="91" min="1" step="0.01" oninput="recalc()"></div>
+    </div>
+    <div class="calcnote">才：預設 918 cm²（30.3 × 30.3 cm，1 台尺見方）；若師父採 30 × 30 ＝ 900 請改此值。<br>碼：沿用窗簾工具慣例 1 碼 ＝ 91 cm；下訂布量無條件進位到 0.1 碼（只進不退，不會少算布）。</div>
+  </details>
+
+  <div class="foot">
+    牆面裱板 材料＋工資計算器 · 材料(碼)＋工資(才 · 含海綿)<br>
+    來源：20260630_布料或皮料 裱板工資流程圖（V4.8 加入材料計算）
+  </div>
+</div>
+
+<script>
+const el=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const ceil1=x=>Math.ceil(x*10)/10;   // 進位到 0.1（碼）
+
+const TIERS=[
+  {name:'平蹦（無海綿）',      price:140},
+  {name:'0.6 cm 海綿',        price:155},
+  {name:'1 cm 海綿',          price:180},
+  {name:'2 / 2.5 cm 海綿',    price:210},
+  {name:'3.8 / 5 / 6.4 cm 海綿',price:220},
+  {name:'7.6 cm 海綿',        price:220},
+];
+const FOAM=[0,0.6,1,2.5,6.4,7.6];   // 各工法代表海綿厚度（範圍取最大，避免低估）
+let spongeTouched=false;
+let LAST={};                         // recalc 最新結果，供報價橋接讀取（避免重算漂移）
+
+function onSpongeInput(){ spongeTouched=true; recalc(); }
+function onTierChange(){
+  if(!spongeTouched){
+    const t=+document.querySelector('input[name="tier"]:checked').value;
+    const f=FOAM[t]||0;
+    el('spongeW').value=f?f:'';
+    el('spongeH').value=f?f:'';
+  }
+  recalc();
+}
+function onPatChange(){
+  el('repeatField').style.display = (el('patMatch').value==='yes') ? '' : 'none';
+  recalc();
+}
+
+/* ── 布量規劃：依幅寬決定「併排省料」或「拼接幾幅」，允許旋轉擇優（對花不旋轉）──
+   回傳 {mode:'nest'|'seam', across, widths, rows, length, tag:'width'|'rot', orderYd} */
+function fabricPlan(Fw, pieceW, pieceH, n, pat, rep, yardCm){
+  if(Fw<=0 || pieceW<=0 || pieceH<=0 || n<1) return null;
+  const rr = len => (pat && rep>0) ? Math.ceil(len/rep)*rep : len;   // 對花：每排長進位到整數個花距
+  function orient(pw, ph, tag){
+    if(pw<=Fw){                                   // 片寬不超過幅寬 → 併排省料
+      const across=Math.floor(Fw/pw);
+      const rows=Math.ceil(n/across);
+      return {mode:'nest', across, widths:1, rows, length:rows*rr(ph), tag};
+    }
+    const widths=Math.ceil(pw/Fw);                // 片寬超過幅寬 → 每片拼接數幅
+    return {mode:'seam', across:1, widths, rows:n, length:n*widths*rr(ph), tag};
+  }
+  const A = orient(pieceW, pieceH, 'width');      // 不旋轉：表板寬沿幅寬
+  const B = pat ? null : orient(pieceH, pieceW, 'rot'); // 旋轉90°（對花花紋方向固定，不可旋轉）
+  let best = A;
+  if(B && B.length < best.length) best = B;
+  best.orderYd = ceil1(best.length / yardCm);
+  return best;
+}
+
+function recalc(){
+  // ── 共用輸入 ──
+  const W=+el('boardW').value||0, H=+el('boardH').value||0;
+  const sW=+el('spongeW').value||0, sH=+el('spongeH').value||0;
+  const qty=Math.max(1,Math.floor(+el('qty').value||1));
+  const chi=+el('chiCm2').value||918;
+  const yardCm=+el('yardCm').value||91;
+
+  // ── 才數（工資用；每維各加 2× 海綿厚度，面積無條件進位）──
+  const effW=W+2*sW, effH=H+2*sH;
+  const areaCm2=effW*effH;
+  const chiRaw=areaCm2/chi;
+  const chiPer=areaCm2>0?Math.ceil(chiRaw):0;   // 每片才數，無條件進位
+  const chiTotal=chiPer*qty;                     // 總才數
+
+  const dimStr=(sW||sH)
+    ? `含海綿 (${W}+2×${sW}) × (${H}+2×${sH}) ＝ <b>${effW} × ${effH} cm</b>`
+    : `${W} × ${H}`;
+  el('areaNote').innerHTML=
+    `每片面積 ${dimStr} ＝ <b>${areaCm2.toLocaleString()} cm²</b>（${chiRaw.toFixed(2)} 才）`+
+    ` → 無條件進位 <b>${chiPer} 才/片</b>`+
+    (qty>1?` × ${qty} 片 ＝ <b>${chiTotal} 才</b>`:'');
+
+  // ── 材料布量（碼／幅）──
+  const Fw=+el('fabricW').value||0;
+  const matUnit=+el('matUnit').value||0;
+  const mT=+el('marT').value||0, mB=+el('marB').value||0, mL=+el('marL').value||0, mR=+el('marR').value||0;
+  const pieceW=effW+mL+mR;        // 布片寬＝正面寬＋海綿2×＋左右留份
+  const pieceH=effH+mT+mB;        // 布片高＝正面高＋海綿2×＋上下留份
+  const pat=el('patMatch').value==='yes';
+  const rep=+el('repeat').value||0;
+  const mat=fabricPlan(Fw, pieceW, pieceH, qty, pat, rep, yardCm);
+  const matCost=(mat && matUnit>0) ? mat.orderYd*matUnit : 0;
+
+  if(!Fw){
+    el('fabricNote').innerHTML='⚠️ 請先填「布料幅寬」才能計算材料布量。';
+  } else if(!mat){
+    el('fabricNote').innerHTML='請輸入表板寬、高與數量。';
+  } else {
+    const orientTx = mat.tag==='rot' ? '旋轉90°' : '不旋轉';
+    let planTx;
+    if(mat.mode==='nest'){
+      planTx = `幅寬 ${Fw} → 每排併排 <b>${mat.across}</b> 片（${orientTx}），${qty} 片需 <b>${mat.rows}</b> 排`;
+    } else {
+      planTx = `幅寬 ${Fw} → 每片寬超過幅寬，需拼接 <b>${mat.widths}</b> 幅（${orientTx}），共 ${mat.rows} 片`;
+    }
+    const repTx = (pat && rep>0) ? `　每排長進位到整數個花距 ${rep}cm` : '';
+    el('fabricNote').innerHTML=
+      `布片尺寸（每片，含海綿2×＋四邊留份）：<b>${pieceW} × ${pieceH} cm</b><br>`+
+      `${planTx}${repTx}<br>`+
+      `用布長 <b>${mat.length} cm</b> ÷ ${yardCm} → 下訂 <b>${mat.orderYd} 碼</b>`+
+      (matUnit>0 ? `　×　$${matUnit}/碼 ＝ <b>${fmt(matCost)}</b>` : '')+
+      (matUnit>0 ? '' : `<span class="warn-amber">尚未填「主布單價」，材料費暫未計入總額。</span>`)+
+      (mat.mode==='seam' && pat ? `<span class="warn-amber">拼接＋對花：幅與幅之間的花紋對齊請人工再確認。</span>` : '');
+  }
+
+  // ── 海綿工法 → 工資 ──
+  const tier=TIERS[+document.querySelector('input[name="tier"]:checked').value]||TIERS[0];
+  const wage=tier.price*chiTotal;
+
+  // ── 結果明細 ──
+  const rows=[];
+  rows.push(['__sec','表板材料（主布）']);
+  if(mat && matUnit>0 && mat.orderYd>0){
+    rows.push(['主布 '+mat.orderYd+' 碼', fmt(matCost),
+      `$${matUnit}/碼 × ${mat.orderYd}碼`+(mat.mode==='seam'?`（每片拼 ${mat.widths} 幅）`:'')]);
+  } else {
+    rows.push(['主布', '—', Fw ? '填「主布單價」後計材料費' : '填「布料幅寬」與「主布單價」後計材料費']);
+  }
+  rows.push(['__subtotal','材料小計', fmt(matCost)]);
+
+  rows.push(['__sec','表板工資（含海綿）']);
+  rows.push([tier.name, fmt(wage),
+    `${tier.price}/才 × ${chiTotal}才`+(qty>1?`（${chiPer}才 × ${qty}片）`:'')]);
+
+  let laborTotal=wage;
+  const freightOn=el('freightChk').checked;
+  const freight=+el('freight').value||0;
+  if(freightOn && freight>0){
+    rows.push(['來回運費', fmt(freight), '師父報價']);
+    laborTotal+=freight;
+  } else if(freightOn){
+    rows.push(['來回運費', '$0', '已勾選但尚未填入金額']);
+  }
+  rows.push(['__subtotal','工資小計（含運費）', fmt(laborTotal)]);
+
+  const total=matCost+laborTotal;
+
+  el('breakdown').innerHTML=rows.map(r=>{
+    if(r[0]==='__sec') return `<div class="rsection">${r[1]}</div>`;
+    if(r[0]==='__subtotal') return `<div class="subtotal"><span class="lbl">${r[1]}</span><span class="v">${r[2]}</span></div>`;
+    const sub=r[2]?`<div class="rline sub"><span class="lbl">${r[2]}</span><span class="val"></span></div>`:'';
+    return `<div class="rline"><span class="lbl">${r[0]}</span><span class="val">${r[1]}</span></div>${sub}`;
+  }).join('');
+  el('grandTotal').textContent=fmt(total);
+
+  // 供報價橋接讀取
+  LAST={W,H,qty,sW,sH,Fw,pieceW,pieceH,pat,rep,mat,matUnit,matCost,tier,chiPer,chiTotal,wage,freightOn,freight,total};
+}
+
+recalc();
+</script>
+<script src="../shared/quote-bridge.js"></script>
+<script>
+/* ── Muladeco ERP MVP：帶入報價單（材料 + 工資 兩筆）── */
+mdRegisterCollector(function(){
+  const s=LAST;
+  if(!s || !s.chiTotal) return {error:'請先輸入表板尺寸'};
+  const items=[];
+
+  // ① 材料（主布 · 碼）— 有填單價且有布量才帶入
+  if(s.mat && s.matUnit>0 && s.mat.orderYd>0){
+    const planStr = s.mat.mode==='seam'
+      ? `每片拼 ${s.mat.widths} 幅`
+      : `每排併排 ${s.mat.across} 片`;
+    items.push({
+      name:'裱板主布',
+      spec:`幅寬${s.Fw}／${s.qty}片，布片${s.pieceW}×${s.pieceH}cm，${planStr}`+
+           (s.pat?`，對花花距${s.rep}cm`:'')+`，${s.mat.orderYd}碼 × $${s.matUnit}/碼`,
+      qty:s.mat.orderYd, unit:'碼', cost:s.matUnit
+    });
+  }
+
+  // ② 工資（含海綿 · 才）
+  items.push({
+    name:'裱板工資（含海綿）— '+s.tier.name,
+    spec:`${s.W}×${s.H}cm × ${s.qty}片，$${s.tier.price}/才 × ${s.chiTotal}才`,
+    qty:s.chiTotal, unit:'才', cost:s.tier.price
+  });
+
+  // ③ 來回運費
+  if(s.freightOn && s.freight>0){
+    items.push({name:'裱板來回運費', spec:'師父報價', qty:1, unit:'式', cost:s.freight, margin:0});
+  }
+  return {items};
+}, '裱板工程');
+</script>
+</body>
+</html>
